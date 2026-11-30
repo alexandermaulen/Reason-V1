@@ -9,7 +9,7 @@
 }
 #mixer-panel .r10-mixer-columns{
   flex:1 1 auto;min-width:0;min-height:0;height:100%;
-  display:grid;grid-template-columns:minmax(0,61%) minmax(0,39%);
+  display:grid;grid-template-columns:minmax(0,var(--channel-width,61%)) minmax(0,var(--master-width,39%));
   gap:1px;overflow:hidden;background:#292d2c;
 }
 #mixer-panel .r10-channel-list{
@@ -58,11 +58,11 @@
 #mixer-panel .r10-knob-input{position:absolute;width:22px;height:22px;opacity:0;cursor:ns-resize;touch-action:none}
 #mixer-panel .r10-knob{position:relative;display:block;width:20px;height:20px;flex:0 0 auto;border:1px solid #555b59;border-radius:50%;box-shadow:inset 1px 1px 2px #ffffff8a,inset -2px -2px 3px #0005,0 1px 1px #3338}
 #mixer-panel .r10-knob:after{content:"";position:absolute;left:calc(50% - 1px);top:2px;width:2px;height:6px;background:#202423;box-shadow:0 0 1px #fff;transform:rotate(calc((var(--knob-value,50) - 50)*2.4deg));transform-origin:1px 8px}
-#mixer-panel .r10-knob.orange{background:radial-gradient(circle at 32% 25%,#ffd18c 0,#f58a2e 35%,#c85b17 76%,#75370e 100%)}
-#mixer-panel .r10-knob.red{background:radial-gradient(circle at 32% 25%,#ffc0b8 0,#ed5c53 37%,#b52e2a 78%,#71201d 100%)}
-#mixer-panel .r10-knob.green{background:radial-gradient(circle at 32% 25%,#b4f39d 0,#54c65a 37%,#23833b 78%,#15512b 100%)}
-#mixer-panel .r10-knob.blue{background:radial-gradient(circle at 32% 25%,#b8d8ff 0,#438edb 37%,#205da7 78%,#163d70 100%)}
-#mixer-panel .r10-knob.charcoal{background:radial-gradient(circle at 32% 25%,#bfc4c1 0,#555d5a 42%,#242927 82%,#101313 100%)}
+#mixer-panel .r10-knob.orange{background:radial-gradient(circle at 32% 25%,var(--knob-orange-0,#ffd18c) 0,var(--knob-orange-1,#f58a2e) 35%,var(--knob-orange-2,#c85b17) 76%,#75370e 100%)}
+#mixer-panel .r10-knob.red{background:radial-gradient(circle at 32% 25%,var(--knob-red-0,#ffc0b8) 0,var(--knob-red-1,#ed5c53) 37%,var(--knob-red-2,#b52e2a) 78%,#71201d 100%)}
+#mixer-panel .r10-knob.green{background:radial-gradient(circle at 32% 25%,var(--knob-green-0,#b4f39d) 0,var(--knob-green-1,#54c65a) 37%,var(--knob-green-2,#23833b) 78%,#15512b 100%)}
+#mixer-panel .r10-knob.blue{background:radial-gradient(circle at 32% 25%,var(--knob-blue-0,#b8d8ff) 0,var(--knob-blue-1,#438edb) 37%,var(--knob-blue-2,#205da7) 78%,#163d70 100%)}
+#mixer-panel .r10-knob.charcoal{background:radial-gradient(circle at 32% 25%,var(--knob-charcoal-0,#bfc4c1) 0,var(--knob-charcoal-1,#555d5a) 42%,var(--knob-charcoal-2,#242927) 82%,#101313 100%)}
 #mixer-panel .r10-knob.black{background:radial-gradient(circle at 32% 25%,#858a89 0,#242827 42%,#080909 100%)}
 #mixer-panel .r10-square,#mixer-panel .r10-mini-button,#mixer-panel .r10-section button:not(.r10-knob-input){
   min-width:19px;min-height:15px;padding:1px 3px;border:1px solid #555d59;border-radius:0;
@@ -157,7 +157,7 @@
 #mixer-panel .r10-mixer-status{flex:0 0 14px;height:14px;padding:2px 4px;background:#202627;color:#b7c4b9;font:7px monospace}
 #mixer-panel [data-param]:focus-visible,#mixer-panel button:focus-visible{outline:2px solid #326b91;outline-offset:1px}
 @media(max-width:760px){
-  #mixer-panel .r10-mixer-columns{grid-template-columns:minmax(0,61%) minmax(0,39%)}
+  #mixer-panel .r10-mixer-columns{grid-template-columns:minmax(0,var(--channel-width,61%)) minmax(0,var(--master-width,39%))}
   #mixer-panel .r10-master-compressor{flex-basis:15%;min-height:90px}
   #mixer-panel .r10-master-sends{flex-basis:30%;min-height:170px}
   #mixer-panel .r10-master-inserts{flex-basis:12%;min-height:80px}
