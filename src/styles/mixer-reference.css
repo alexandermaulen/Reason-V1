@@ -382,3 +382,85 @@
 
 #mixer-panel .r10-master-output{flex:0 0 30%;height:30%}
 #mixer-panel .r10-master-footer{flex:0 0 8%;height:8%}
+
+/* FX SEND — ultra-compact width and control density */
+#mixer-panel .r10-mixer-columns{
+  grid-template-columns:minmax(0,54%) minmax(0,46%) !important;
+}
+#mixer-panel .r10-fx-column{
+  min-width:0;
+  width:100%;
+}
+#mixer-panel .r10-fx-head{
+  padding:0 2px;
+  font-size:6px;
+}
+#mixer-panel .r10-send-list{
+  padding:0 1px;
+}
+#mixer-panel .r10-send-row{
+  grid-template-columns:8px 7px minmax(10px,.55fr) minmax(30px,1fr) !important;
+  gap:1px;
+  padding:0;
+}
+#mixer-panel .r10-send-row>b{
+  font-size:6px;
+  line-height:1;
+}
+#mixer-panel .r10-led-stack{
+  gap:1px;
+}
+#mixer-panel .r10-led-stack i{
+  width:5px;
+  height:3px;
+  min-height:3px;
+}
+#mixer-panel .r10-send-row input{
+  height:4px;
+  min-width:0;
+  border-radius:3px;
+}
+#mixer-panel .r10-send-row input::-webkit-slider-thumb{
+  width:11px;
+  height:11px;
+}
+#mixer-panel .r10-send-row input::-moz-range-thumb{
+  width:10px;
+  height:10px;
+}
+#mixer-panel .r10-send-patch{
+  min-width:0;
+  gap:1px;
+}
+#mixer-panel .r10-send-patch span{
+  height:11px;
+  min-width:0;
+  padding:0 1px;
+  font-size:5px;
+  line-height:10px;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:clip;
+}
+#mixer-panel .r10-send-patch button{
+  align-self:flex-start;
+  min-height:0;
+  height:10px;
+  padding:0 2px;
+  font-size:5px;
+  line-height:8px;
+}
+#mixer-panel .r10-master-inserts header{
+  font-size:6px;
+}
+@media(max-width:760px){
+  #mixer-panel .r10-mixer-columns{
+    grid-template-columns:minmax(0,54%) minmax(0,46%) !important;
+  }
+  #mixer-panel .r10-send-row{
+    grid-template-columns:7px 6px minmax(8px,.5fr) minmax(27px,1fr) !important;
+  }
+  #mixer-panel .r10-send-patch span{
+    font-size:4.5px;
+  }
+}
