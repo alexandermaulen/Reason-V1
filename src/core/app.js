@@ -26,6 +26,8 @@ function bindTransportDemo() {
     onStatus: ({ message, state }) => {
       if (status) status.textContent = message;
       if (status) status.dataset.state = state;
+      const mixerStatus = document.querySelector("#mixer-panel .r10-mixer-status");
+      if (mixerStatus) mixerStatus.textContent = message;
       const playing = state === "playing";
       play?.classList.toggle("is-running", playing);
       play?.setAttribute("aria-pressed", String(playing));
