@@ -1,0 +1,5 @@
+export function renderTransport() {
+  return `<div class="transport-left"><button class="transport-button" data-transport="stop" aria-label="Stop">■</button><button class="transport-button play-button" data-transport="play" aria-label="Play" aria-pressed="false">▶</button><button class="transport-button record-button" data-transport="record" aria-label="Record" aria-pressed="false">●</button><button class="transport-button" aria-label="Return to start">|◀</button></div>
+    <div class="transport-display"><div><small>TEMPO</small><strong>120.00</strong><em>BPM</em></div><div><small>TIME SIGNATURE</small><strong>4/4</strong></div><div><small>POSITION</small><strong>1.1.1.0</strong></div></div>
+    <div class="transport-right"><span class="transport-status"><i></i> AUDIO ENGINE IDLE</span><button class="icon-button" aria-label="Transport settings">⚙</button></div>`;
+}
