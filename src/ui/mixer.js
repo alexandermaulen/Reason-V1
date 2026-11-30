@@ -131,7 +131,7 @@ function renderChannel(channelConfig, index) {
       <footer class="r10-channel-header" data-channel-header>
         <span class="r10-edit-focus" aria-label="Edit Focus"></span>
         <span class="r10-remote-base" aria-label="Remote Base"></span>
-        <strong data-channel-name>\${escapeHtml(index === 1 ? channelConfig.defaultName : "Audio "+index)}</strong>
+        <strong data-channel-name>\${escapeHtml(index === 1 ? channelConfig.defaultName : "Audio "+index)}</strong>\n        <button type="button" data-action="add-channel" aria-label="Añadir canal">＋</button>
         <button type="button" data-action="sequencer">SEQ</button>
         <button type="button" data-action="rack">RACK</button>
         <button type="button" data-action="duplicate-channel" aria-label="Duplicate channel">COPY</button>
