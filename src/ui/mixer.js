@@ -50,6 +50,7 @@ return `<div class="r10-mixer-reference">
 <section class="r10-fx-column">
 <header class="r10-fx-head">FX SEND <button type="button" data-action="add-send">＋</button></header>
 <div class="r10-send-list">${masterSends}</div>
+<section class="r10-master-returns"><header>FX RETURNS</header>${masterReturns}</section>
 <section class="r10-master-inserts"><header>MASTER INSERTS <i></i></header><button class="r10-wide-button" type="button" data-toggle="master-bypass" aria-pressed="false">BYPASS</button><div class="r10-master-rotary"><span>Rotary 1</span>${knob("Button 1","blue",40,"master-insert-rotary")}<button class="r10-square" type="button" data-action="browse-master-insert">EDIT</button></div></section>
 
 <section class="r10-master-output"><div class="r10-master-meter"><div class="r10-meter tall"><span>12</span><span>8</span><span>4</span><span>0</span><span>-6</span><span>-12</span><span>-20</span><span>-32</span><span>-48</span></div><b>LEVEL<br>PEAK</b></div><div class="r10-master-fader"><input type="range" min="-60" max="12" value="0" aria-label="Master level" data-param="master-level"></div><div class="r10-control-room"><strong>CONTROL<br>ROOM OUT</strong><button type="button">Master</button>${knob("LEVEL","black",50,"control-room-level")}<div class="r10-delay"><span>DELAY<br>COMP</span><button type="button" class="is-on" data-toggle="delay-comp" aria-pressed="true">ON</button><small>0 TOTAL<br>DELAY</small></div></div></section>
