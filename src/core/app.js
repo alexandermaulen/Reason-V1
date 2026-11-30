@@ -66,18 +66,19 @@ function bindMixerControls() {
         const value = control.getAttribute(attr);
         if (value) control.setAttribute(attr,value.replace(/channel-\d+-/g,"channel-" + id + "-"));
       });
-      if (control.matches('input[type="range"]')) {
-        control.value = control.min || "0";
+      if (!source && control.matches('input[type="range"]')) {
+        control.value = control.defaultValue;
         const dial = control.nextElementSibling;
         if (dial?.classList.contains("r10-knob")) dial.style.setProperty("--knob-value",control.value);
       }
-      if (control.matches('input[type="checkbox"]')) control.checked = false;
-      if (control.matches("button[data-toggle]")) {
-        control.setAttribute("aria-pressed","false");
-        control.classList.remove("is-on");
+      if (!source && control.matches('input[type="checkbox"]')) control.checked = control.defaultChecked;
+      if (!source && control.matches("button[data-toggle]")) {
+        const defaultPressed = control.dataset.defaultPressed === "true";
+        control.setAttribute("aria-pressed",String(defaultPressed));
+        control.classList.toggle("is-on",defaultPressed);
       }
     });
-    clone.querySelectorAll("details").forEach(detail => detail.open = false);
+    clone.querySelectorAll("details").forEach(detail => detail.open = source ? detail.open : detail.defaultOpen);
     clone.classList.remove("is-muted","is-solo","is-selected","is-solo-muted");
     list.appendChild(clone);
     refreshChannelNames();
