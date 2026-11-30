@@ -164,18 +164,30 @@ function bindMixerControls() {
       mixer.querySelectorAll("[data-meter]").forEach(meter => meter.textContent = "0");
       status("Master Meter reiniciado.");
     }
+    if (action === "cycle-meter-mode") {
+      const modes = ["VU","Peak","PPM"];
+      const current = button.dataset.mode || "Peak";
+      const next = modes[(modes.indexOf(current) + 1) % modes.length];
+      button.dataset.mode = next;
+      button.textContent = next.toUpperCase();
+      status("Master Meter · " + next);
+    }
     if (action === "rack" || action === "sequencer") document.querySelector('[data-view="' + action + '"]')?.click();
   });
   mixer.addEventListener("dblclick", event => {
-    const summary = event.target.closest(".r10-section > summary,.r10-master-empty-input > summary");
+    const summary = event.target.closest(".r10-section > summary,.r10-master-empty-input > .r10-section-heading");
     if (!summary) return;
     event.preventDefault();
     const source = summary.parentElement;
     const sectionName = source.dataset.section;
-    const nextOpen = !source.open;
+    const nextOpen = source.matches("details") ? !source.open : source.classList.contains("is-content-hidden");
     mixer.querySelectorAll('details[data-section="' + sectionName + '"]').forEach(item => item.open = nextOpen);
     const masterMap = {eq:"fxSends",fxSends:"fxReturns",inserts:"masterInserts",fader:"masterFader"};
     const masterId = masterMap[sectionName];
+    if (sectionName === "input") {
+      const blankInput = mixer.querySelector(".r10-master-empty-input");
+      if (blankInput) blankInput.classList.toggle("is-content-hidden", !nextOpen);
+    }
     if (masterId) {
       const masterSection = mixer.querySelector('[data-master-section="' + masterId + '"]');
       masterSection?.classList.toggle("is-content-hidden",!nextOpen);
