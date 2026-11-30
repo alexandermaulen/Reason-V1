@@ -32,6 +32,26 @@ El workflow `Reason V1 CI` ejecuta `npm run check` y verifica que `index.html` n
 - [ ] Contraste y estados ON/OFF son distinguibles con luz normal y baja.
 - [ ] El Master mantiene sus secciones y su header utilizables en viewport móvil.
 
+
+## Requisito visual vinculante — geometría fija de canales y arte 2D/3D
+
+Decisión del usuario (30 NOV 2026):
+
+- Los channel strips deben conservarse siempre delgados/estrechos, tanto con el iPhone en orientación vertical como horizontal.
+- **No adaptar el ancho de los canales al viewport**: no estirar, ensanchar ni comprimir proporcionalmente las tiras para llenar la pantalla. El viewport cambia el área visible, no la geometría del hardware.
+- Mantener dimensiones intrínsecas, proporciones y densidad visual de cada strip; en ambas orientaciones se navega mediante desplazamiento horizontal cuando no caben todos los canales.
+- Conservar el tamaño relativo y el arte de los controles (knobs, faders, botones, LEDs, medidores, etiquetas y paneles). No convertir los strips en tarjetas grandes ni simplificar el hardware para hacerlo responsive.
+- La dirección artística debe ser muy fiel a Reason, hermosa y casi realista, en un acabado híbrido 2D/3D: profundidad, volumen, materiales, iluminación y sombras sutiles, sin perder la lectura limpia ni la precisión de una interfaz de audio profesional.
+- La adaptación móvil debe actuar sobre el viewport, navegación y áreas visibles; nunca deformar el hardware.
+
+### Criterios visuales añadidos
+
+- [ ] Ancho de cada channel strip constante en portrait y landscape.
+- [ ] Altura, proporción y escala de controles consistentes entre orientaciones.
+- [ ] Scroll horizontal accesible y fluido; sin auto-fit ni distribución que ensanche canales.
+- [ ] Arte híbrido 2D/3D coherente, con materiales y volumen realistas; sin aspecto plano genérico ni exageración caricaturesca.
+- [ ] Ningún cambio de orientación altera el tamaño intrínseco de los canales o sus controles.
+
 ## Criterios de aceptación funcional
 
 - [ ] Cada control expuesto tiene parámetro y acción reales, no solo respuesta visual.
