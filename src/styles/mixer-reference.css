@@ -259,3 +259,186 @@
 #mixer-panel .r10-master-footer button[data-action="mute-all"],
 #mixer-panel .r10-master-footer button[data-action="solo-all"]{font-size:6px;line-height:7px;letter-spacing:-.1px}
 #mixer-panel .r10-send-name,#mixer-panel .r10-return-name{color:#202523;font-weight:700}
+
+
+/* --- REASON V1 · SSL 9000 J-inspired console finish (iPhone-first) ---
+   Visual treatment only: preserves Reason 10.3 section order, controls and geometry. */
+#mixer-panel{background:#171c20}
+#mixer-panel .r10-mixer-reference{
+  --r10-surface:#252c31;
+  --r10-panel:#343d43;
+  --r10-ink:#e4e8e8;
+  --r10-dark:#11171b;
+  --r10-border:#647078;
+  --r10-led:#71e3b1;
+  background:#252c31;
+  color:#e4e8e8;
+  font-family:Arial,Helvetica,sans-serif;
+  color-scheme:dark;
+}
+#mixer-panel .r10-mixer-columns{background:#101619;gap:2px}
+#mixer-panel .r10-channel-list{background:#141b20;gap:2px}
+#mixer-panel .r10-channel-strip,
+#mixer-panel .r10-master-strip{
+  background:linear-gradient(90deg,#303940 0%,#3b454c 48%,#303940 100%);
+  border-color:#11181d;
+  color:#e7ebeb;
+  scrollbar-color:#71808a #20282d;
+}
+#mixer-panel .r10-channel-strip.is-selected{
+  box-shadow:inset 0 0 0 2px #e2a34e, inset 0 0 14px #e2a34e22;
+}
+#mixer-panel .r10-section,
+#mixer-panel .r10-channel-fader{
+  background:linear-gradient(90deg,#354047,#414b52 48%,#354047);
+  border-color:#1b242a;
+}
+#mixer-panel .r10-section>summary,
+#mixer-panel .r10-section-heading{
+  background:linear-gradient(180deg,#64717a 0%,#3b474f 42%,#202a30 100%);
+  color:#f0f3f3;
+  border-top:1px solid #87939a;
+  border-bottom:1px solid #11191e;
+  text-shadow:0 1px 1px #000;
+  letter-spacing:.55px;
+}
+#mixer-panel .r10-section[data-section="input"]>summary{
+  background:linear-gradient(180deg,#b65b50,#813d39);
+  border-top-color:#d17b70;
+}
+#mixer-panel .r10-section>summary i,
+#mixer-panel .r10-section-heading i{
+  background:#65c99a;
+  border-color:#a1f2c4;
+  box-shadow:0 0 5px #69e2a5;
+}
+#mixer-panel .r10-section:not([open])>summary i{
+  background:#263238;border-color:#68747a;box-shadow:none;
+}
+#mixer-panel .r10-section-body{
+  background:linear-gradient(135deg,#465159,#364149 70%,#303a41);
+  color:#e2e7e8;
+  border-top:1px solid #77838a;
+}
+#mixer-panel .r10-subsection-label{
+  color:#d5dddf;border-color:#78858c;letter-spacing:.7px;
+}
+#mixer-panel .r10-band-name,
+#mixer-panel .r10-dynamics-unit>b{color:#f2f4f4;letter-spacing:.45px}
+#mixer-panel .r10-eq-band,
+#mixer-panel .r10-filter-row,
+#mixer-panel .r10-dynamics-unit{border-color:#718087}
+#mixer-panel .r10-knob-control{color:#e7ecec}
+#mixer-panel .r10-knob{
+  border:1px solid #10171b;
+  box-shadow:inset 1px 1px 2px #ffffff80,inset -2px -3px 4px #0009,0 1px 2px #000b;
+}
+#mixer-panel .r10-knob:after{
+  background:#f4f5ef;
+  box-shadow:0 0 2px #fff,0 0 3px #111;
+}
+#mixer-panel .r10-knob.black{
+  background:radial-gradient(circle at 30% 24%,#aeb8bc 0,#5b6870 34%,#273239 75%,#11181d 100%);
+}
+#mixer-panel .r10-square,
+#mixer-panel .r10-mini-button,
+#mixer-panel .r10-section button:not(.r10-knob-input){
+  color:#e8eeee;
+  background:linear-gradient(180deg,#68767e,#39464e 52%,#222d33);
+  border:1px solid #172127;
+  box-shadow:inset 0 1px #b9c3c755,0 1px 1px #0008;
+  text-shadow:0 1px #000;
+}
+#mixer-panel button[aria-pressed="true"]{
+  color:#f5fff9;
+  background:linear-gradient(180deg,#378b70,#17533f);
+  border-color:#8be5b7;
+  box-shadow:inset 0 0 5px #a7ffd455,0 0 4px #4cd49a55;
+}
+#mixer-panel .r10-wide-button{
+  color:#edf2f2;background:linear-gradient(#67747b,#303c43);
+  border:1px solid #151e23;
+}
+#mixer-panel .r10-dynamics-unit{background:linear-gradient(90deg,#303b42aa,#56616866)}
+#mixer-panel .r10-gain-reduction{color:#9be6bd}
+#mixer-panel .r10-channel-send,
+#mixer-panel .r10-send-row,
+#mixer-panel .r10-return-row{border-color:#6b777d;color:#e0e7e7}
+#mixer-panel .r10-send-name{
+  color:#16221e;background:linear-gradient(#e0e7df,#aab7ae);
+  border-color:#1d2829;box-shadow:inset 0 1px #fff;
+}
+#mixer-panel .r10-return-name{color:#e6eeee}
+#mixer-panel .r10-send-meter,
+#mixer-panel .r10-return-meter{
+  background:linear-gradient(to top,#164d3c,#48b986 70%,#b3e6a2);
+  border:1px solid #172a25;
+}
+#mixer-panel .r10-meter{
+  background:linear-gradient(90deg,#0b1718,#142725);
+  border-color:#718078;
+  color:#72e2a9;
+  box-shadow:inset 0 0 8px #000;
+}
+#mixer-panel .r10-meter span:first-child,
+#mixer-panel .r10-meter span:nth-child(2){color:#f1c46e}
+#mixer-panel .r10-fader-input,
+#mixer-panel .r10-master-fader input{accent-color:#d7dedc}
+#mixer-panel .r10-mute-button[aria-pressed="true"]{
+  background:linear-gradient(#d47768,#873d38);color:#fff;border-color:#f0a096;
+}
+#mixer-panel .r10-solo-button[aria-pressed="true"]{
+  background:linear-gradient(#6acb92,#27724d);color:#fff;border-color:#a4f0c0;
+}
+#mixer-panel .r10-channel-header{
+  background:linear-gradient(180deg,#65737b,#303d44);
+  border-top:2px solid #11191e;color:#f0f4f4;
+}
+#mixer-panel .r10-channel-header strong{color:#fff;letter-spacing:.25px}
+#mixer-panel .r10-channel-header button,
+#mixer-panel .r10-master-footer button{
+  color:#edf2f2!important;
+  background:linear-gradient(#68777f,#354149 55%,#202b31)!important;
+  border:1px solid #121b20;
+  box-shadow:inset 0 1px #c5d0d355,0 1px 1px #0008;
+  text-shadow:0 1px #000!important;
+}
+#mixer-panel .r10-master-compressor,
+#mixer-panel .r10-master-sends,
+#mixer-panel .r10-master-inserts,
+#mixer-panel .r10-master-returns,
+#mixer-panel .r10-master-output{
+  background:linear-gradient(90deg,#303a41,#414c53 50%,#303a41);
+  border-color:#172127;
+}
+#mixer-panel .r10-master-comp-controls,
+#mixer-panel .r10-master-output-body{color:#e5ebeb;background:transparent}
+#mixer-panel .r10-select-control,
+#mixer-panel .r10-monitor-select,
+#mixer-panel .r10-control-room{color:#e3eaea}
+#mixer-panel .r10-select-control select,
+#mixer-panel .r10-monitor-select select{
+  color:#f0f4f4;background:#1d292f;border:1px solid #77858c;
+}
+#mixer-panel .r10-master-footer{
+  background:linear-gradient(#59666e,#29353c);
+  border-color:#10181d;
+}
+#mixer-panel .r10-delay{
+  color:#b9f3db;background:#1b292c;border-color:#657b7d;
+}
+#mixer-panel .r10-delay button{
+  color:#c6ffe9;background:linear-gradient(#245e59,#153c3a);
+  border-color:#6ca69a;
+}
+#mixer-panel [data-param]:focus-visible,
+#mixer-panel button:focus-visible{
+  outline:2px solid #f0bd68;outline-offset:2px;
+}
+@media(max-width:760px){
+  #mixer-panel .r10-channel-strip,
+  #mixer-panel .r10-master-strip{-webkit-overflow-scrolling:touch}
+  #mixer-panel .r10-section>summary,
+  #mixer-panel .r10-channel-header button,
+  #mixer-panel .r10-master-footer button{touch-action:manipulation}
+}

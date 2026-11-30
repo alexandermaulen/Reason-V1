@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check src/core/app.js && node --check src/core/workspace.js && node --check src/ui/browser.js && node --check src/ui/rack.js && node --check src/ui/mixer.js && node --check src/ui/sequencer.js && node --check src/ui/transport.js"
+    "check": "node --check src/audio/spectrum-engine.js && node --check src/audio/audio-input.js && node --check src/core/app.js && node --check src/core/workspace.js && node --check src/ui/browser.js && node --check src/ui/rack.js && node --check src/ui/mixer.js && node --check src/ui/sequencer.js && node --check src/ui/transport.js"
   }
 }
