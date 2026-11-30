@@ -103,9 +103,12 @@ function bindMixerControls() {
     if (action === "add-channel") createChannel();
     if (action === "duplicate-channel" && channel) createChannel(channel);
     if (action === "delete-channel" && channel) {
-      if (channels().length === 1 || window.confirm("¿Eliminar este canal?")) {
+      if (channels().length > 1 && window.confirm("¿Eliminar este canal?")) {
         channel.remove();
         refreshChannelNames();
+      } else if (channels().length === 1) {
+        const status = mixer.querySelector(".r10-mixer-status");
+        if (status) status.textContent = "Reason requiere al menos un canal.";
       }
     }
     if (action === "rename-channel" && channel) {
