@@ -204,51 +204,78 @@ function bindMixerControls() {
     }
   });
 
-  let spectrumFrame=0;
+
+  let spectrumFrame=0,spectrumDrag=null;
+  const spectrumBands=[
+    {id:"hf",label:"HF",frequency:11750,gain:0,q:.8,min:1500,max:22000,type:"highshelf"},
+    {id:"hmf",label:"HMF",frequency:3800,gain:0,q:1.6,min:600,max:7000,type:"peaking"},
+    {id:"lmf",label:"LMF",frequency:1100,gain:0,q:1.6,min:200,max:2000,type:"peaking"},
+    {id:"lf",label:"LF",frequency:320,gain:0,q:.8,min:40,max:600,type:"lowshelf"}
+  ];
   function openSpectrumWindow(){
     let m=document.getElementById("reason-spectrum-window");
     if(!m){
       m=document.createElement("section");m.id="reason-spectrum-window";m.className="reason-spectrum-window";
       m.innerHTML=`<div class="reason-spectrum-shell">
-      <header class="reason-spectrum-head"><div><small>REASON V1 · CHANNEL PROCESSOR</small><strong>SPECTRUM / DYNAMIC EQ</strong></div><button data-spectrum-close>×</button></header>
-      <div class="reason-spectrum-toolbar"><label>CHANNEL <select data-spectrum-channel></select></label><label>POSITION <select data-spectrum-position><option>PRE</option><option>POST</option></select></label><button data-spectrum-bypass aria-pressed="false">BYPASS</button></div>
-      <canvas class="reason-spectrum-canvas" width="1000" height="360"></canvas>
-      <div class="reason-spectrum-band-tabs">${["LOW","LOW MID","HIGH MID","HIGH"].map((x,i)=>`<button data-spectrum-band="${i}" class="${i===0?"active":""}>${x}</button>`).join("")}</div>
-      <div class="reason-spectrum-controls">${[["freq","FREQ",20,20000,120,1],["gain","GAIN",-18,18,0,.1],["q","Q",.3,10,.8,.05],["threshold","THRESHOLD",-60,0,-24,.5],["range","DYNAMIC RANGE",-18,0,-6,.5],["attack","ATTACK",1,200,15,1],["release","RELEASE",10,1000,180,1]].map(([key,label,min,max,val,step])=>`<label>${label}<input data-band-param="${key}" type="range" min="${min}" max="${max}" value="${val}" step="${step}"><output data-out="${key}">${val}</output></label>`).join("")}</div>
-      <footer class="reason-spectrum-foot"><span data-spectrum-state>Preparado · esperando señal de audio</span><span>FFT 4096 · 20 Hz—20 kHz</span></footer></div>`;
+       <header class="reason-spectrum-head"><strong>SPECTRUM EQ</strong><button data-spectrum-close aria-label="Cerrar">×</button></header>
+       <div class="reason-spectrum-toolbar"><label>CHANNEL <select data-spectrum-channel></select></label><label class="spectrum-follow"><input type="checkbox" data-spectrum-follow checked> FOLLOW SELECTION</label><button data-spectrum-eq aria-pressed="true">EQ ON</button><button data-spectrum-bypass aria-pressed="false">BYPASS</button></div>
+       <canvas class="reason-spectrum-canvas" width="960" height="330" aria-label="Spectrum EQ gráfico editable"></canvas>
+       <div class="reason-spectrum-filters"><label><input type="checkbox" data-filter="hpf"> HPF <input type="range" min="20" max="4000" value="1000" data-filter-freq="hpf"></label><label><input type="checkbox" data-filter="lpf"> LPF <input type="range" min="100" max="20000" value="18000" data-filter-freq="lpf"></label><label><input type="checkbox" data-spectrum-emode> E MODE</label><label><input type="checkbox" data-spectrum-hfbell> HF BELL</label><label><input type="checkbox" data-spectrum-lfbell> LF BELL</label></div>
+       <div class="reason-spectrum-readout"><span data-spectrum-band-name>HF</span><label>FREQ <output data-read="frequency">11.75 kHz</output></label><label>GAIN <output data-read="gain">0.0 dB</output></label><label>Q <output data-read="q">0.80</output></label></div>
+       <footer class="reason-spectrum-foot"><span data-spectrum-state>PRE-FADER ANALYZER · esperando fuente de audio</span><span>20 Hz — 22 kHz</span></footer>
+      </div>`;
       document.body.appendChild(m);
+      const canvas=m.querySelector("canvas");
       m.addEventListener("click",e=>{
         if(e.target.closest("[data-spectrum-close]")||e.target===m){m.hidden=true;cancelAnimationFrame(spectrumFrame);return;}
-        const tab=e.target.closest("[data-spectrum-band]");
-        if(tab){m.querySelectorAll("[data-spectrum-band]").forEach(x=>x.classList.toggle("active",x===tab));}
-        if(e.target.closest("[data-spectrum-bypass]")){const b=m.querySelector("[data-spectrum-bypass]"),v=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(v));reasonSpectrum.setBypass(m.dataset.channelId,v);}
+        const idx=Number(m.dataset.bandIndex||0);
+        if(e.target.matches("[data-spectrum-eq]")){const on=e.target.getAttribute("aria-pressed")!=="true";e.target.setAttribute("aria-pressed",String(on));reasonSpectrum.setFilter(m.dataset.channelId,"eq",{enabled:on});}
+        if(e.target.matches("[data-spectrum-bypass]")){const on=e.target.getAttribute("aria-pressed")!=="true";e.target.setAttribute("aria-pressed",String(on));reasonSpectrum.setBypass(m.dataset.channelId,on);}
       });
       m.addEventListener("change",e=>{
-        if(e.target.matches("[data-spectrum-channel]")){m.dataset.channelId=e.target.value;setupSpectrumChannel();}
-        if(e.target.matches("[data-spectrum-position]")){reasonSpectrum.setPosition(m.dataset.channelId,e.target.value);m.querySelector("[data-spectrum-state]").textContent="Procesamiento "+e.target.value+" FADER";}
+        if(e.target.matches("[data-spectrum-channel]")){m.dataset.channelId=e.target.value;syncSpectrumReadout();setupSpectrumChannel();}
+        if(e.target.matches("[data-spectrum-follow]"))m.dataset.follow=e.target.checked?"1":"0";
+        if(e.target.matches("[data-filter]")){const key=e.target.dataset.filter,f=m.querySelector('[data-filter-freq="'+key+'"]');reasonSpectrum.setFilter(m.dataset.channelId,key,{enabled:e.target.checked,frequency:Number(f.value)});}
+        if(e.target.matches("[data-spectrum-hfbell]"))updateSpectrumBand(0,{type:e.target.checked?"peaking":"highshelf"});
+        if(e.target.matches("[data-spectrum-lfbell]"))updateSpectrumBand(3,{type:e.target.checked?"peaking":"lowshelf"});
       });
       m.addEventListener("input",e=>{
-        const el=e.target.closest("[data-band-param]");if(!el)return;
-        const index=Number(m.querySelector("[data-spectrum-band].active")?.dataset.spectrumBand||0),key=el.dataset.bandParam,val=Number(el.value);
-        reasonSpectrum.setBand(m.dataset.channelId,index,{[key]:val});
-        m.querySelector('[data-out="'+key+'"]').textContent=key==="freq"?(val>=1000?(val/1000).toFixed(2)+" kHz":val+" Hz"):val+(["attack","release"].includes(key)?" ms":key==="q"?"":" dB");
+        if(e.target.matches("[data-filter-freq]")){const key=e.target.dataset.filter;reasonSpectrum.setFilter(m.dataset.channelId,key,{enabled:m.querySelector('[data-filter="'+key+'"]').checked,frequency:Number(e.target.value)});}
       });
+      canvas.addEventListener("pointerdown",e=>{
+        const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*canvas.width,y=(e.clientY-rect.top)/rect.height*canvas.height;
+        let best=0,dist=Infinity;spectrumBands.forEach((b,i)=>{const p=bandPoint(b,canvas.width,canvas.height),d=Math.hypot(p.x-x,p.y-y);if(d<dist){dist=d;best=i;}});
+        if(dist<42){spectrumDrag={index:best,startX:e.clientX,startY:e.clientY,shift:e.shiftKey,alt:e.altKey};m.dataset.bandIndex=String(best);canvas.setPointerCapture(e.pointerId);syncSpectrumReadout();}
+      });
+      canvas.addEventListener("pointermove",e=>{
+        if(!spectrumDrag)return;const rect=canvas.getBoundingClientRect(),dx=(e.clientX-spectrumDrag.startX)/rect.width*canvas.width,dy=(e.clientY-spectrumDrag.startY)/rect.height*canvas.height,b=spectrumBands[spectrumDrag.index];
+        const x=Math.max(0,Math.min(canvas.width,bandPoint(b,canvas.width,canvas.height).x+dx)),y=Math.max(0,Math.min(canvas.height,bandPoint(b,canvas.width,canvas.height).y+dy));
+        if(e.shiftKey||spectrumDrag.shift){if(Math.abs(dx)>Math.abs(dy))spectrumDrag.startY=e.clientY;else spectrumDrag.startX=e.clientX;}
+        if(e.altKey||spectrumDrag.alt)b.q=Math.max(.7,Math.min(2.5,b.q-dy*.01));
+        else{b.frequency=20*Math.pow(1100,x/canvas.width);b.frequency=Math.max(b.min,Math.min(b.max,b.frequency));b.gain=Math.max(-20,Math.min(20,(canvas.height/2-y)/(canvas.height/2)*20));}
+        spectrumDrag.startX=e.clientX;spectrumDrag.startY=e.clientY;updateSpectrumBand(spectrumDrag.index,{frequency:b.frequency,gain:b.gain,q:b.q});syncSpectrumReadout();drawSpectrum();
+      });
+      canvas.addEventListener("pointerup",()=>spectrumDrag=null);canvas.addEventListener("pointercancel",()=>spectrumDrag=null);
+      canvas.addEventListener("contextmenu",e=>{e.preventDefault();const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*canvas.width;let best=0,dist=Infinity;spectrumBands.forEach((b,i)=>{const d=Math.abs(bandPoint(b,canvas.width,canvas.height).x-x);if(d<dist){dist=d;best=i;}});spectrumBands[best].gain=0;updateSpectrumBand(best,{gain:0});syncSpectrumReadout();drawSpectrum();});
     }
-    const sel=m.querySelector("[data-spectrum-channel]"),selected=channels().find(x=>x.classList.contains("is-selected"))||channels()[0];
+    const selected=channels().find(x=>x.classList.contains("is-selected"))||channels()[0],sel=m.querySelector("[data-spectrum-channel]");
     sel.innerHTML=channels().map((x,i)=>`<option value="${x.dataset.channelId}">${x.querySelector("[data-channel-name]")?.textContent||"Channel "+(i+1)}</option>`).join("");
-    m.dataset.channelId=selected?.dataset.channelId||"channel-1";sel.value=m.dataset.channelId;m.hidden=false;setupSpectrumChannel();drawSpectrum();
+    m.dataset.channelId=selected?.dataset.channelId||"channel-1";sel.value=m.dataset.channelId;m.hidden=false;setupSpectrumChannel();syncSpectrumReadout();drawSpectrum();
   }
-  async function setupSpectrumChannel(){const m=document.getElementById("reason-spectrum-window");try{await reasonSpectrum.createChannel(m.dataset.channelId);m.querySelector("[data-spectrum-state]").textContent="Motor listo · esperando fuente conectada";}catch(e){m.querySelector("[data-spectrum-state]").textContent="Audio no disponible: "+e.message;}}
+  function bandPoint(b,w,h){return{x:Math.max(0,Math.min(w,w*Math.log(b.frequency/20)/Math.log(1100))),y:h/2-b.gain/20*(h/2-20)};}
+  function updateSpectrumBand(i,v){const b=spectrumBands[i];Object.assign(b,v);reasonSpectrum.setBand(document.getElementById("reason-spectrum-window").dataset.channelId,i,v);syncSpectrumReadout();}
+  function syncSpectrumReadout(){const m=document.getElementById("reason-spectrum-window");if(!m)return;const i=Number(m.dataset.bandIndex||0),b=spectrumBands[i];m.querySelector("[data-spectrum-band-name]").textContent=b.label;m.querySelector('[data-read="frequency"]').textContent=b.frequency>=1000?(b.frequency/1000).toFixed(2)+" kHz":Math.round(b.frequency)+" Hz";m.querySelector('[data-read="gain"]').textContent=b.gain.toFixed(1)+" dB";m.querySelector('[data-read="q"]').textContent=b.q.toFixed(2);}
+  async function setupSpectrumChannel(){const m=document.getElementById("reason-spectrum-window");try{await reasonSpectrum.createChannel(m.dataset.channelId);m.querySelector("[data-spectrum-state]").textContent="ANALYZER PRE-FADER · "+m.dataset.channelId+" · esperando fuente conectada";}catch(e){m.querySelector("[data-spectrum-state]").textContent="Audio no disponible: "+e.message;}}
   function drawSpectrum(){
-    const m=document.getElementById("reason-spectrum-window");if(!m||m.hidden)return;
-    const canvas=m.querySelector("canvas"),ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height,an=reasonSpectrum.getAnalyser(m.dataset.channelId);
-    ctx.fillStyle="#101719";ctx.fillRect(0,0,w,h);ctx.strokeStyle="#29403c";
-    for(let i=0;i<=10;i++){ctx.beginPath();ctx.moveTo(i*w/10,0);ctx.lineTo(i*w/10,h);ctx.stroke();}
-    for(let i=0;i<=6;i++){ctx.beginPath();ctx.moveTo(0,i*h/6);ctx.lineTo(w,i*h/6);ctx.stroke();}
-    if(an){const d=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(d);ctx.beginPath();ctx.strokeStyle="#73e3a1";ctx.lineWidth=3;for(let x=0;x<w;x++){const hz=20*Math.pow(1000,x/w),bin=Math.min(d.length-1,Math.round(hz/(reasonSpectrum.getContext().sampleRate/2)*d.length)),y=h-d[bin]/255*(h-20);x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}
+    const m=document.getElementById("reason-spectrum-window");if(!m||m.hidden)return;const c=m.querySelector("canvas"),ctx=c.getContext("2d"),w=c.width,h=c.height,an=reasonSpectrum.getAnalyser(m.dataset.channelId);
+    ctx.fillStyle="#252a2b";ctx.fillRect(0,0,w,h);ctx.strokeStyle="#555d5d";ctx.lineWidth=1;
+    for(let i=0;i<=10;i++){const x=i*w/10;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+    for(let i=0;i<=8;i++){const y=i*h/8;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+    if(an){const d=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(d);ctx.beginPath();ctx.strokeStyle="#aeb4b2";ctx.lineWidth=2;for(let x=0;x<w;x++){const hz=20*Math.pow(1100,x/w),bin=Math.min(d.length-1,Math.max(0,Math.round(hz/(reasonSpectrum.getContext().sampleRate/2)*d.length))),y=h-d[bin]/255*(h-16);x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}
+    ctx.beginPath();ctx.strokeStyle="#f2f2ef";ctx.lineWidth=2;ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();
+    spectrumBands.forEach((b,i)=>{const p=bandPoint(b,w,h);ctx.beginPath();ctx.arc(p.x,p.y,i===Number(m.dataset.bandIndex||0)?10:7,0,Math.PI*2);ctx.fillStyle=i===Number(m.dataset.bandIndex||0)?"#f2f2ef":"#c5cac8";ctx.fill();ctx.strokeStyle="#202525";ctx.stroke();});
     spectrumFrame=requestAnimationFrame(drawSpectrum);
   }
-
   window.reasonV1Audio={connectChannel:(id,source,options)=>reasonSpectrum.connectSource(id,source,options),setFader:(id,db)=>reasonSpectrum.setFader(id,db),engine:reasonSpectrum};
   refreshChannelNames();
 }
