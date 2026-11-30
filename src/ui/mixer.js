@@ -4,16 +4,20 @@ const knob = (label, color = "orange", value = 50, param = "") => `
     <span class="r10-knob ${color}" style="--knob-value:${value}"></span><small>${label}</small>
   </label>`;
 
-const band = (name,color,freq) => `
+const band = (name,color,freq) => {
+  const mid = name === "HMF" || name === "LMF";
+  const mode = name === "HF" || name === "LF" ? "BELL" : "E";
+  return `
   <div class="r10-eq-band">
     <b class="r10-band-name">${name}</b>
-    <div class="r10-band-controls">
+    <div class="r10-band-controls ${mid ? "is-parametric" : "is-shelf"}">
       ${knob("dB",color,48,`eq-${name.toLowerCase()}-gain`)}
       ${knob("kHz",color,freq,`eq-${name.toLowerCase()}-freq`)}
-      ${knob("Q",color,35,`eq-${name.toLowerCase()}-q`)}
-      <button class="r10-square" type="button" data-toggle="eq-band" aria-pressed="false">${name === "HF" || name === "LF" ? "BELL" : "E"}</button>
+      ${mid ? knob("Q",color,35,`eq-${name.toLowerCase()}-q`) : ""}
+      <button class="r10-square" type="button" data-toggle="eq-${name.toLowerCase()}-mode" aria-pressed="false">${mode}</button>
     </div>
   </div>`;
+};
 
 const channel = (name,index) => `
 <section class="r10-channel-strip" data-channel-id="channel-${index}" aria-label="Canal ${name}">
@@ -27,9 +31,9 @@ const channel = (name,index) => `
     ${band("HF","red",65)}${band("HMF","green",55)}${band("LMF","blue",42)}${band("LF","charcoal",28)}
   </div>
   <section class="r10-inserts"><header>INSERTS</header><button type="button" class="r10-wide-button" data-toggle="insert-bypass" aria-pressed="false">BYPASS</button><div class="r10-rotary-row"><span>Rotary 1</span>${knob("Button 1","blue",38,`insert-rotary-${index}`)}<button class="r10-square" type="button" data-action="browse-insert">EDIT</button></div></section>
-  <section class="r10-channel-sends"><header>FX SENDS</header>${Array.from({length:8},(_,i)=>`<div class="r10-channel-send"><b>${i+1}</b><label>ON <input type="checkbox" data-param="channel-${index}-send-on-${i+1}"></label><input type="range" min="0" max="127" value="0" data-param="channel-${index}-send-level-${i+1}" aria-label="FX Send ${i+1} Level"><label>PRE <input type="checkbox" data-param="channel-${index}-send-pre-${i+1}"></label></div>`).join("")}</section>
+  <details class="r10-channel-sends"><summary>FX SENDS</summary>${Array.from({length:8},(_,i)=>`<div class="r10-channel-send"><b>${i+1}</b><label>ON <input type="checkbox" data-param="channel-${index}-send-on-${i+1}"></label><input type="range" min="0" max="127" value="0" data-param="channel-${index}-send-level-${i+1}" aria-label="FX Send ${i+1} Level"><label>PRE <input type="checkbox" data-param="channel-${index}-send-pre-${i+1}"></label></div>`).join("")}</details>
   <section class="r10-output">
-    <div class="r10-mono-row"><span>MONO</span>${knob("L / R","black",50,`pan-${index}`)}</div>
+    <div class="r10-mono-row"><span>PAN</span>${knob("L / R","black",50,`pan-${index}`)}${knob("WIDTH","black",100,`width-${index}`)}</div>
     <div class="r10-mute-row"><button type="button" data-toggle="mute" aria-pressed="false">MUTE</button><button type="button" data-toggle="solo" aria-pressed="false">SOLO</button></div>
     <div class="r10-meter-fader"><div class="r10-meter"><span>12</span><span>8</span><span>4</span><span>0</span><span>-6</span><span>-12</span><span>-20</span><span>-32</span><span>-48</span></div><input aria-label="Nivel ${name}" type="range" min="-60" max="12" value="0" data-param="level-${index}"></div>
     <div class="r10-output-label"><button type="button" data-action="output-select">OUTPUT ▾</button></div>
