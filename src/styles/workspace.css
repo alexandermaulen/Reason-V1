@@ -1,0 +1,75 @@
+/* Workspace modes — preserve each device's intrinsic geometry. */
+.workspace[data-view="classic"] {
+  grid-template-columns: minmax(190px, 230px) minmax(360px, 1.5fr) minmax(310px, 1fr);
+  grid-template-rows: minmax(300px, 1.05fr) minmax(220px, .8fr);
+  grid-template-areas: "browser rack mixer" "browser sequencer sequencer";
+}
+.workspace[data-view="classic"] .panel { display: block; }
+.workspace[data-view="rack"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(560px, 1fr);
+  grid-template-areas: "rack";
+}
+.workspace[data-view="sequencer"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(560px, 1fr);
+  grid-template-areas: "sequencer";
+}
+.workspace[data-view="mixer"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(560px, 1fr);
+  grid-template-areas: "mixer";
+}
+.workspace[data-view="rack"] .panel:not(.rack-panel),
+.workspace[data-view="sequencer"] .panel:not(.sequencer-panel),
+.workspace[data-view="mixer"] .panel:not(.mixer-panel) { display: none; }
+
+.workspace[data-view="adaptive"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  grid-auto-rows: minmax(280px, 1fr);
+  grid-template-areas: none;
+  align-content: stretch;
+}
+.workspace[data-view="adaptive"] .panel {
+  display: block;
+  grid-area: auto;
+  min-width: 0;
+}
+.workspace[data-view="adaptive"] .mixer-panel { min-width: 0; }
+.workspace[data-view="adaptive"] .reason-mixer-scroll { overflow-x: auto; }
+.workspace[data-view="adaptive"] .reason-mixer-console { width: max-content; }
+
+@media (max-width: 900px) {
+  .workspace[data-view="classic"] {
+    grid-template-columns: minmax(160px, 200px) minmax(0, 1fr);
+    grid-template-rows: minmax(300px, 1fr) minmax(250px, .8fr);
+    grid-template-areas: "browser rack" "browser sequencer";
+  }
+  .workspace[data-view="classic"] .mixer-panel { display: none; }
+}
+@media (max-width: 700px) {
+  .workspace-nav {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .workspace-nav::-webkit-scrollbar { display: none; }
+  .workspace-nav .nav-button { flex: 0 0 auto; white-space: nowrap; }
+  .workspace[data-view="classic"],
+  .workspace[data-view="adaptive"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(210px, .7fr) minmax(290px, 1fr) minmax(230px, .8fr);
+    grid-template-areas: "browser" "rack" "sequencer";
+  }
+  .workspace[data-view="classic"] .mixer-panel { display: none; }
+  .workspace[data-view="adaptive"] .panel { min-height: 230px; }
+  .workspace[data-view="adaptive"] .mixer-panel { min-height: 360px; }
+  .workspace[data-view="adaptive"] .reason-channel { width: 224px; flex-basis: 224px; }
+  .workspace[data-view="rack"],
+  .workspace[data-view="sequencer"],
+  .workspace[data-view="mixer"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(560px, 1fr);
+  }
+}
