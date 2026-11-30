@@ -18,7 +18,7 @@
   background:#303433;scrollbar-width:thin;overscroll-behavior-x:contain;
 }
 #mixer-panel .r10-channel-strip{
-  flex:0 0 50%;width:50%;min-width:0;height:100%;min-height:0;
+  flex:0 0 100%;width:100%;min-width:0;height:100%;min-height:0;
   display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;
   background:var(--r10-panel);border-right:1px solid #727775;
   scrollbar-width:thin;overscroll-behavior:contain;
@@ -171,7 +171,6 @@
   #mixer-panel .r10-return-row .r10-knob-input{width:14px;height:14px}
 }
 @media(max-width:390px){
-  #mixer-panel .r10-mixer-columns{grid-template-columns:minmax(0,59%) minmax(0,41%)}
   #mixer-panel .r10-master-comp-controls{gap:1px;padding:1px}
   #mixer-panel .r10-master-comp-controls .r10-knob{width:14px;height:14px}
   #mixer-panel .r10-return-row{grid-template-columns:7px minmax(0,1fr) 16px 16px 4px 15px 9px}
@@ -179,9 +178,6 @@
 }
 
 /* Master section headers stay visible when global channel sections are hidden */
-#mixer-panel .r10-master-empty-input{flex:0 0 17px;min-height:17px;overflow:hidden;background:#c5c7c6;border-bottom:1px solid #8e9390}
-#mixer-panel .r10-master-empty-input[open]{flex-basis:35px}
-#mixer-panel .r10-master-empty-body{height:18px;background:#c5c7c6}
 #mixer-panel .r10-master-strip .is-content-hidden{overflow:hidden}
 #mixer-panel .r10-master-strip .is-content-hidden>:not(.r10-section-heading){display:none!important}
 #mixer-panel .r10-channel-strip.is-solo-muted{opacity:.35}
@@ -189,3 +185,45 @@
 #mixer-panel .r10-channel-header [data-action="add-channel"]{font-weight:bold;font-size:10px}
 #mixer-panel .r10-knob-control{position:relative}
 #mixer-panel .r10-knob-input{z-index:2;left:50%;top:0;transform:translateX(-50%)}
+
+/* --- Reason 10.3 fidelity fixes: readable hardware-style buttons --- */
+#mixer-panel .r10-master-footer button,
+#mixer-panel .r10-channel-header button{
+  color:#171b19;
+  background:linear-gradient(#f7f8f7 0%,#c5cac7 55%,#e5e8e6 100%);
+  border:1px solid #555d59;
+  box-shadow:inset 0 1px rgba(255,255,255,.9);
+  font-family:Arial,Helvetica,sans-serif;
+  font-weight:700;
+  text-shadow:none;
+}
+#mixer-panel .r10-master-footer{
+  flex:0 0 36px;
+  min-height:36px;
+}
+#mixer-panel .r10-master-footer button{
+  min-height:30px;
+  padding:2px 1px;
+  font-size:7px;
+  line-height:8px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#mixer-panel .r10-channel-header button{
+  min-width:20px;
+  height:18px;
+  padding:1px 3px;
+  font-size:7px;
+  line-height:10px;
+}
+#mixer-panel .r10-master-footer button[aria-pressed="true"],
+#mixer-panel .r10-channel-header button[aria-pressed="true"]{
+  background:linear-gradient(#c4efc9,#77c985);
+  color:#102817;
+}
+#mixer-panel .r10-signal-path-controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  padding:3px 2px;
+}
