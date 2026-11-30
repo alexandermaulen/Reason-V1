@@ -51,3 +51,6 @@
 .reason-channel.is-muted{opacity:.62}.reason-channel.is-solo{outline:2px solid #9ec477}
 .reason-channel [data-param]:focus-visible,.reason-channel button:focus-visible{outline:2px solid #c4e99e;outline-offset:2px}
 @media(max-width:700px){.reason-mixer-scroll{height:calc(100% - 108px);padding:7px}.reason-channel{width:224px;flex-basis:224px}.mixer-master-actions{flex-wrap:wrap}.mixer-feedback{font-size:7px}}
+
+/* Reason V1 — real audio input controls */
+.transport-button[data-audio-action]{width:auto;min-width:29px;padding:0 6px;font-size:9px;letter-spacing:.3px}.transport-button[data-audio-action][aria-pressed="true"]{border-color:#9bc66b;color:#d8efb7;background:linear-gradient(#536b42,#34452d);box-shadow:0 0 7px #91c65c55}.transport-status[data-state="playing"],.transport-status[data-state="capturing"]{color:#c9e7a6}.transport-status[data-state="warning"],.transport-status[data-state="error"]{color:#ffb18a}
