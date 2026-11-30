@@ -132,10 +132,23 @@ function bindMixerControls() {
     if (action === "rack" || action === "sequencer") document.querySelector(`[data-view="${action}"]`)?.click();
   });
 }
-function boot() {
+async function boot() {
   mount("browser-panel", renderBrowser);
   mount("rack-panel", renderRack);
-  mount("mixer-panel", renderMixer);
+  try {
+    const response = await fetch("./src/config/reason10-mixer.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("Mixer config HTTP " + response.status);
+    const mixerConfig = await response.json();
+    if (mixerConfig.id !== "reason10-main-mixer" || !mixerConfig.channel || !mixerConfig.master) {
+      throw new Error("Invalid Reason 10 Mixer configuration");
+    }
+    mount("mixer-panel", () => renderMixer(mixerConfig));
+  } catch (error) {
+    console.error("Reason 10 Mixer JSON could not be loaded; using fallback:", error);
+    mount("mixer-panel", renderMixer);
+    const status = document.querySelector("#mixer-panel .r10-mixer-status");
+    if (status) status.textContent = "Mixer config fallback · JSON no disponible";
+  }
   mount("sequencer-panel", renderSequencer);
   mount("transport-panel", renderTransport);
   bindWorkspaceNavigation();
@@ -143,10 +156,8 @@ function boot() {
   bindMixerControls();
 }
 
-try {
-  boot();
-} catch (error) {
+boot().catch(error => {
   console.error("Reason V1 failed to initialize:", error);
   document.body.insertAdjacentHTML("beforeend",
     '<p class="fatal-error" role="alert">No se pudo iniciar la interfaz. Recarga la página.</p>');
-}
+});
