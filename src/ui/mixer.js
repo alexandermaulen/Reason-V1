@@ -1,0 +1,5 @@
+const channels = ["MASTER", "AUDIO 1", "INSTR 1", "BUS A"];
+export function renderMixer() {
+  return `<div class="panel-heading"><div><span class="eyebrow">CHANNEL PROCESSING</span><h2>Main Mixer</h2></div><button class="icon-button" aria-label="Opciones de Mixer">⋯</button></div>
+    <div class="mixer-scroll"><div class="mixer-console">${channels.map((name, index) => `<div class="channel-strip"><div class="channel-name">${name}</div><div class="channel-insert">${index === 0 ? "MASTER FX" : "INSERT FX"}</div><div class="eq-block"><span>EQ</span><div class="eq-knobs"><i></i><i></i><i></i></div></div><div class="send-row">SEND <span>＋</span></div><div class="pan-control"><i></i></div><div class="fader-area"><div class="meter"><i></i><i></i></div><div class="fader"><span></span></div></div><div class="channel-bottom"><button>M</button><button>S</button></div><div class="channel-label">${name}</div></div>`).join("")}</div></div>`;
+}
