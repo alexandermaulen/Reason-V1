@@ -47,7 +47,6 @@ export class ReasonAudioInput {
     const context = await this.contextReady();
     const source = context.createBufferSource();
     source.buffer = this.buffer;
-    source.connect; // Keep source creation explicit before routing through the channel graph.
     this.source = source;
     this.sourceNode = source;
     this.kind = "file";
