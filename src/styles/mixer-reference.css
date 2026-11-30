@@ -1,7 +1,15 @@
 /* Reason 10 Main Mixer — faithful reference reconstruction */
 .mixer-panel{overflow:hidden;min-width:0}
 .r10-mixer-reference{height:100%;min-height:0;overflow:auto;background:#bfc0bf;color:#17191a;font-family:Arial,Helvetica,sans-serif;font-size:9px}
-.r10-mixer-columns{display:grid;grid-template-columns:minmax(105px,1fr) minmax(105px,1fr) minmax(130px,1.12fr);gap:1px;min-height:100%;align-items:stretch;background:#303334}
+.r10-mixer-toolbar{height:25px;display:flex;align-items:center;justify-content:space-between;padding:2px 6px;background:#aeb1b0;border-bottom:1px solid #555;font-size:8px}
+.r10-add-channel{height:19px;padding:1px 8px;border:1px solid #505655;background:linear-gradient(#f8f8f7,#b6bab8);color:#202323;font-size:8px;font-weight:bold;box-shadow:inset 0 1px #fff}
+.r10-add-channel:active{background:#a8acab;box-shadow:inset 0 1px 3px #3338}
+.r10-mixer-columns{display:grid;grid-template-columns:minmax(105px,1fr) minmax(130px,1.12fr);gap:1px;min-height:calc(100% - 39px);align-items:stretch;background:#303334}
+.r10-channel-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));align-content:stretch;gap:1px;min-width:0;background:#303334}
+.r10-channel-list>.r10-channel-strip{min-width:0}
+.r10-channel-strip:nth-child(n+2) .r10-channel-name{background:#c2e6ec}
+.r10-channel-strip.is-muted{opacity:.55}
+.r10-channel-strip.is-solo{outline:2px solid #5dbb6d;outline-offset:-2px}
 .r10-channel-strip,.r10-fx-column{min-width:0;background:#c8c9c8;display:flex;flex-direction:column;border-right:1px solid #707372}
 .r10-eq-head,.r10-fx-head{height:17px;flex:0 0 17px;background:#111314;color:#e8e9e7;display:flex;align-items:center;justify-content:space-between;padding:0 4px;font-weight:bold}
 .r10-eq-curve{font-size:17px;color:#c8d0d0;line-height:12px}
@@ -73,4 +81,4 @@
 .r10-master-footer button{flex:1;min-width:25px}
 .r10-mixer-status{height:14px;background:#202627;color:#b7c4b9;font:7px monospace;padding:2px 4px}
 .r10-mixer-reference [data-param]:focus-visible,.r10-mixer-reference button:focus-visible{outline:2px solid #326b91;outline-offset:1px}
-@media(max-width:760px){.r10-mixer-columns{grid-template-columns:minmax(105px,1fr) minmax(105px,1fr) minmax(130px,1.12fr);min-width:340px}.r10-mixer-reference{overflow:auto}.mixer-panel{overflow:auto}}
+@media(max-width:760px){.r10-mixer-columns{grid-template-columns:minmax(105px,1fr) minmax(130px,1.12fr);min-width:260px}.r10-channel-list{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}.r10-mixer-reference{overflow:auto}.mixer-panel{overflow:auto}}
