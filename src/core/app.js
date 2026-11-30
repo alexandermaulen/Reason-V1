@@ -5,6 +5,7 @@ import { renderSequencer } from "../ui/sequencer.js";
 import { renderTransport } from "../ui/transport.js";
 import { bindWorkspaceNavigation } from "./workspace.js";
 import { reasonSpectrum } from "../audio/spectrum-engine.js";
+import { ReasonAudioInput } from "../audio/audio-input.js";
 
 const mount = (id, renderer) => {
   const target = document.getElementById(id);
@@ -16,20 +17,80 @@ function bindTransportDemo() {
   const play = document.querySelector("[data-transport='play']");
   const stop = document.querySelector("[data-transport='stop']");
   const record = document.querySelector("[data-transport='record']");
-  play?.addEventListener("click", () => {
-    play.classList.toggle("is-running");
-    play.setAttribute("aria-pressed", String(play.classList.contains("is-running")));
+  const fileInput = document.querySelector("[data-audio-file]");
+  const status = document.querySelector("[data-audio-status]");
+  const chooseFile = document.querySelector("[data-audio-action='choose-file']");
+  const microphone = document.querySelector("[data-audio-action='microphone']");
+  const monitor = document.querySelector("[data-audio-action='monitor']");
+  const audioInput = new ReasonAudioInput({
+    onStatus: ({ message, state }) => {
+      if (status) status.textContent = message;
+      if (status) status.dataset.state = state;
+      const playing = state === "playing";
+      play?.classList.toggle("is-running", playing);
+      play?.setAttribute("aria-pressed", String(playing));
+    }
   });
-  stop?.addEventListener("click", () => {
+
+  const reportError = error => {
+    console.error("Reason audio input:", error);
+    audioInput.status(error?.message || "No se pudo iniciar la fuente de audio.", "error");
+  };
+
+  chooseFile?.addEventListener("click", () => fileInput?.click());
+  fileInput?.addEventListener("change", async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    try {
+      await audioInput.loadFile(file);
+      play?.setAttribute("aria-label", "Reproducir " + file.name);
+    } catch (error) {
+      reportError(error);
+    }
+  });
+
+  play?.addEventListener("click", async () => {
+    try {
+      if (audioInput.kind === "microphone") {
+        audioInput.status("El micrófono está capturando. Usa STOP para detenerlo.", "capturing");
+        return;
+      }
+      await audioInput.playFile();
+    } catch (error) {
+      reportError(error);
+    }
+  });
+
+  stop?.addEventListener("click", async () => {
+    await audioInput.stop();
     play?.classList.remove("is-running");
     play?.setAttribute("aria-pressed", "false");
     record?.classList.remove("is-recording");
     record?.setAttribute("aria-pressed", "false");
+    monitor?.setAttribute("aria-pressed", "false");
   });
+
+  microphone?.addEventListener("click", async () => {
+    try {
+      await audioInput.startMicrophone();
+      monitor?.setAttribute("aria-pressed", "false");
+    } catch (error) {
+      reportError(error);
+    }
+  });
+
+  monitor?.addEventListener("click", () => {
+    const enabled = monitor.getAttribute("aria-pressed") !== "true";
+    audioInput.setMonitor(enabled);
+    monitor.setAttribute("aria-pressed", String(enabled));
+  });
+
   record?.addEventListener("click", () => {
-    record.classList.toggle("is-recording");
-    record.setAttribute("aria-pressed", String(record.classList.contains("is-recording")));
+    record.setAttribute("aria-pressed", "false");
+    audioInput.status("REC todavía no está implementado; esta fase valida entrada y reproducción.", "warning");
   });
+
+  window.addEventListener("pagehide", () => { audioInput.dispose(); }, { once: true });
 }
 
 function bindMixerControls() {
