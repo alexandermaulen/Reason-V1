@@ -248,3 +248,14 @@
   gap:3px;
   padding:1px 0 2px;
 }
+
+/* Manual p.429: Master has no Input controls, but shows an empty slot when Input is globally visible. */
+#mixer-panel .r10-master-empty-input{flex:0 0 auto;min-height:0;background:#c5c8c7;border-bottom:1px solid #858b88}
+#mixer-panel .r10-master-empty-input .r10-section-heading{height:17px;min-height:17px}
+#mixer-panel .r10-master-empty-body{height:15px;background:#c5c8c7}
+#mixer-panel .r10-master-empty-input.is-content-hidden{display:none}
+#mixer-panel .r10-meter-mode{min-width:25px;height:14px;padding:0 2px;font:700 6px/10px Arial,sans-serif}
+#mixer-panel .r10-master-footer button{color:#171b19!important;background:linear-gradient(#f7f8f7,#c5cac7 55%,#e5e8e6)!important;text-shadow:none!important}
+#mixer-panel .r10-master-footer button[data-action="mute-all"],
+#mixer-panel .r10-master-footer button[data-action="solo-all"]{font-size:6px;line-height:7px;letter-spacing:-.1px}
+#mixer-panel .r10-send-name,#mixer-panel .r10-return-name{color:#202523;font-weight:700}
