@@ -17,7 +17,7 @@ const eqBand = (name, color, freq) => `
 
 const eqStrip = (name, index) => `
   <section class="r10-channel-strip" aria-label="Canal ${name}">
-    <header class="r10-eq-head"><strong>EQ</strong><span class="r10-eq-curve">〰</span></header>
+    <header class="r10-eq-head"><strong>EQ</strong><span class="r10-eq-curve">〰</span><button type="button" class="r10-add-channel" data-action="add-channel" aria-label="Añadir canal">＋</button></header>
     <div class="r10-eq-controls">
       <div class="r10-filter-row">
         <span>LPF</span><button type="button" class="r10-mini-button">ON</button>${knob("kHz","orange",70)}
@@ -60,11 +60,7 @@ const sends = Array.from({length:8},(_,i)=>`
 function renderMixer() {
   return `
   <div class="r10-mixer-reference">
-    <div class="r10-mixer-toolbar">
-      <strong>MAIN MIXER</strong>
-      <button type="button" class="r10-add-channel" data-action="add-channel">＋ ADD CHANNEL</button>
-    </div>
-    <div class="r10-mixer-columns" style="--channel-count:1">
+    <div class="r10-mixer-columns">
       <div class="r10-channel-list">${eqStrip("Hard Bells copy",1)}</div>
       <section class="r10-fx-column">
         <header class="r10-fx-head">FX SEND</header>
@@ -82,7 +78,6 @@ function renderMixer() {
         <footer class="r10-master-footer"><button type="button">SEQ</button><button type="button">RACK</button><button type="button">MUTE<br>ALL OFF</button><button type="button">SOLO<br>ALL OFF</button><button type="button">DIM<br>-20dB</button></footer>
       </section>
     </div>
-    <div class="r10-mixer-status" role="status" aria-live="polite">1 canal · Reason 10 Mixer</div>
   </div>`;
 }
 
