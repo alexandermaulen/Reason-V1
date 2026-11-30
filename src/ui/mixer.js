@@ -46,6 +46,7 @@ function renderChannel(channelConfig, index) {
   const channelId = index;
   const key = (sectionName, control) => param(sectionName,control,channelId);
   const input = channelConfig.sections.input;
+  const signalPath = channelConfig.sections.signalPath;
   const dynamics = channelConfig.sections.dynamics;
   const eq = channelConfig.sections.eq;
   const inserts = channelConfig.sections.inserts;
@@ -53,9 +54,10 @@ function renderChannel(channelConfig, index) {
   const inputBody = `
     <div class="r10-input-grid">
       ${knob("GAIN","orange",0,key("input","gain"),{min:-18,max:18})}
-      <div class="r10-input-toggles">${toggle("INV",key("input","phase"))}${toggle("INSERT PRE",key("input","insert-pre"))}${toggle("DYN POST EQ",key("input","dyn-post-eq"))}</div>
+      <div class="r10-input-toggles">${toggle("INV",key("input","phase"))}</div>
       ${toggle("FILTERS TO DYN S/C",key("input","filters-sidechain"))}
     </div>`;
+  const signalPathBody = `<div class="r10-signal-path-controls">${toggle("INSERT PRE",key("signalPath","insert-pre"))}${toggle("DYN POST EQ",key("signalPath","dyn-post-eq"))}</div>`;
   const comp = dynamics.modules.find(module => module.id === "compressorLimiter");
   const gate = dynamics.modules.find(module => module.id === "gateExpander");
   const dynamicsBody = `
@@ -120,6 +122,7 @@ function renderChannel(channelConfig, index) {
   return `
     <section class="r10-channel-strip" data-channel-id="channel-${index}" aria-label="Channel ${index}">
       ${section("input",input.title,inputBody,input.visibleByDefault)}
+      ${section("signalPath",signalPath.title,signalPathBody,signalPath.visibleByDefault)}
       ${section("dynamics",dynamics.title,dynamicsBody,dynamics.visibleByDefault)}
       ${section("eq",eq.title,filterBody,eq.visibleByDefault)}
       ${section("inserts",inserts.title,insertBody,inserts.visibleByDefault)}
@@ -134,8 +137,6 @@ function renderChannel(channelConfig, index) {
         <strong data-channel-name>${escapeHtml(index === 1 ? channelConfig.defaultName : "Audio "+index)}</strong>\n        <button type="button" data-action="add-channel" aria-label="Añadir canal">＋</button>
         <button type="button" data-action="sequencer">SEQ</button>
         <button type="button" data-action="rack">RACK</button>
-        <button type="button" data-action="duplicate-channel" aria-label="Duplicate channel">COPY</button>
-        <button type="button" data-action="delete-channel" aria-label="Delete channel">×</button>
       </footer>
     </section>`;
 }
@@ -207,10 +208,6 @@ function renderMaster(config) {
     </div>`;
   return `
     <aside class="r10-master-strip" aria-label="Master Section">
-      <details class="r10-master-empty-input" data-section="input">
-        <summary class="r10-section-heading"><span>INPUT</span><i></i></summary>
-        <div class="r10-master-empty-body"></div>
-      </details>
       ${renderMasterCompressor(config)}
       <section class="r10-master-sends" data-master-section="fxSends" data-section="eq">
         <header class="r10-section-heading"><span>FX SEND</span><i></i></header>
