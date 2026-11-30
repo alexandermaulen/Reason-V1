@@ -9,20 +9,22 @@
   <link rel="stylesheet" href="./src/styles/base.css">
   <link rel="stylesheet" href="./src/styles/layout.css">
   <link rel="stylesheet" href="./src/styles/devices.css">
+  <link rel="stylesheet" href="./src/styles/workspace.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand"><span class="brand-mark">R</span><span>REASON <b>V1</b></span></div>
-      <nav class="workspace-nav" aria-label="Vistas">
-        <button class="nav-button is-active" data-view="all">All</button>
-        <button class="nav-button" data-view="rack">Rack</button>
-        <button class="nav-button" data-view="mixer">Mixer</button>
-        <button class="nav-button" data-view="sequencer">Sequencer</button>
+      <nav class="workspace-nav" aria-label="Modos de trabajo">
+        <button class="nav-button is-active" data-view="classic" aria-pressed="true">Clásico</button>
+        <button class="nav-button" data-view="rack" aria-pressed="false">Rack</button>
+        <button class="nav-button" data-view="sequencer" aria-pressed="false">Sequencer</button>
+        <button class="nav-button" data-view="mixer" aria-pressed="false">Mixer</button>
+        <button class="nav-button" data-view="adaptive" aria-pressed="false">Adaptativo</button>
       </nav>
       <div class="topbar-status"><span class="status-dot"></span><span>SESSION READY</span></div>
     </header>
-    <main id="workspace" class="workspace" aria-label="Área de trabajo de Reason">
+    <main id="workspace" class="workspace" data-view="classic" aria-label="Área de trabajo de Reason">
       <aside id="browser-panel" class="panel browser-panel" aria-label="Browser"></aside>
       <section id="rack-panel" class="panel rack-panel" aria-label="Rack"></section>
       <section id="mixer-panel" class="panel mixer-panel" aria-label="Main Mixer"></section>
