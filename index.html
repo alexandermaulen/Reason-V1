@@ -14,7 +14,13 @@
 </head>
 <body>
   <div class="app-shell">
-    <header class="topbar">
+    <main id="workspace" class="workspace" data-view="classic" aria-label="Área de trabajo de Reason">
+      <aside id="browser-panel" class="panel browser-panel" aria-label="Browser"></aside>
+      <section id="rack-panel" class="panel rack-panel" aria-label="Rack"></section>
+      <section id="mixer-panel" class="panel mixer-panel" aria-label="Main Mixer"></section>
+      <section id="sequencer-panel" class="panel sequencer-panel" aria-label="Sequencer"></section>
+    </main>
+    <header class="topbar" aria-label="Navegación principal">
       <div class="brand"><span class="brand-mark">R</span><span>REASON <b>V1</b></span></div>
       <nav class="workspace-nav" aria-label="Modos de trabajo">
         <button class="nav-button is-active" data-view="classic" aria-pressed="true">Clásico</button>
@@ -25,12 +31,6 @@
       </nav>
       <div class="topbar-status"><span class="status-dot"></span><span>SESSION READY</span></div>
     </header>
-    <main id="workspace" class="workspace" data-view="classic" aria-label="Área de trabajo de Reason">
-      <aside id="browser-panel" class="panel browser-panel" aria-label="Browser"></aside>
-      <section id="rack-panel" class="panel rack-panel" aria-label="Rack"></section>
-      <section id="mixer-panel" class="panel mixer-panel" aria-label="Main Mixer"></section>
-      <section id="sequencer-panel" class="panel sequencer-panel" aria-label="Sequencer"></section>
-    </main>
     <footer id="transport-panel" class="transport-panel" aria-label="Transport"></footer>
   </div>
   <script type="module" src="./src/core/app.js"></script>
