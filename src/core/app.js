@@ -36,101 +36,144 @@ function bindMixerControls() {
   if (!mixer) return;
   const channelList = () => mixer.querySelector(".r10-channel-list");
   const channels = () => [...mixer.querySelectorAll(".r10-channel-strip")];
-  const nextChannelId = () => Math.max(0,...channels().map(el => Number(el.dataset.channelId?.split("-").pop()) || 0)) + 1;
-  const refreshChannelNames = () => {
-    const status = mixer.querySelector(".r10-mixer-status");
-    if (status) status.textContent = `${channels().length} canales · Reason Mixer`;
+  const channelNumber = el => Number(el?.dataset.channelId?.split("-").pop()) || 0;
+  const nextChannelId = () => Math.max(0,...channels().map(channelNumber)) + 1;
+  const status = message => {
+    const node = mixer.querySelector(".r10-mixer-status");
+    if (node) node.textContent = message;
   };
-  const createChannel = (source = null) => {
+  const refreshChannelNames = () => {
+    const list = channelList();
+    if (list) list.classList.toggle("has-multiple",channels().length > 1);
+    status(channels().length + " canales · Reason 10.3 Mixer");
+  };
+  const selectChannel = channel => {
+    channels().forEach(item => item.classList.toggle("is-selected",item === channel));
+    if (channel) status((channel.querySelector("[data-channel-name]")?.textContent || "Canal") + " · Edit Focus");
+  };
+  const createChannel = source => {
     const list = channelList();
     const template = source || list?.querySelector(".r10-channel-strip");
     if (!list || !template) return;
     const id = nextChannelId();
     const clone = template.cloneNode(true);
-    clone.dataset.channelId = `channel-${id}`;
-    clone.setAttribute("aria-label", `Canal Channel ${id}`);
-    clone.querySelector("[data-channel-name]").textContent = `Channel ${id}`;
-    clone.querySelectorAll("[data-param]").forEach(control => {
-      control.dataset.param = control.dataset.param.replace(/-\d+$/, `-${id}`).replace(/channel-\d+-send-/,`channel-${id}-send-`);
-      if (control.type === "range") control.value = control.dataset.param.startsWith("level-") ? "0" : "0";
-      if (control.type === "checkbox") control.checked = false;
-    });
-    clone.querySelectorAll("[data-toggle]").forEach(button => {
-      button.setAttribute("aria-pressed","false");
-      button.classList.remove("is-on");
+    clone.dataset.channelId = "channel-" + id;
+    clone.setAttribute("aria-label","Channel " + id);
+    const name = clone.querySelector("[data-channel-name]");
+    if (name) name.textContent = "Audio " + id;
+    clone.querySelectorAll("[data-param],[data-toggle]").forEach(control => {
+      ["data-param","data-toggle"].forEach(attr => {
+        const value = control.getAttribute(attr);
+        if (value) control.setAttribute(attr,value.replace(/channel-\d+-/g,"channel-" + id + "-"));
+      });
+      if (control.matches('input[type="range"]')) {
+        control.value = control.min || "0";
+        const dial = control.nextElementSibling;
+        if (dial?.classList.contains("r10-knob")) dial.style.setProperty("--knob-value",control.value);
+      }
+      if (control.matches('input[type="checkbox"]')) control.checked = false;
+      if (control.matches("button[data-toggle]")) {
+        control.setAttribute("aria-pressed","false");
+        control.classList.remove("is-on");
+      }
     });
     clone.querySelectorAll("details").forEach(detail => detail.open = false);
-    clone.classList.remove("is-muted","is-solo");
+    clone.classList.remove("is-muted","is-solo","is-selected","is-solo-muted");
     list.appendChild(clone);
     refreshChannelNames();
-    clone.scrollIntoView({behavior:"smooth",block:"nearest",inline:"end"});
-    return clone;
+    selectChannel(clone);
   };
   mixer.addEventListener("input", event => {
     const control = event.target.closest("[data-param]");
     if (!control) return;
-    const knob = control.matches(".r10-knob-input") ? control.nextElementSibling : null;
-    if (knob) knob.style.setProperty("--knob-value", control.value);
+    const dial = control.matches(".r10-knob-input") ? control.nextElementSibling : null;
+    if (dial) dial.style.setProperty("--knob-value",control.value);
     const channel = control.closest(".r10-channel-strip");
-    const name = channel?.querySelector("[data-channel-name]")?.textContent || "Master";
-    const status = mixer.querySelector(".r10-mixer-status");
-    if (status) status.textContent = `${name} · ${control.dataset.param}: ${control.value}`;
+    const label = channel?.querySelector("[data-channel-name]")?.textContent || "Master";
+    status(label + " · " + control.dataset.param + ": " + control.value);
   });
   mixer.addEventListener("change", event => {
     const control = event.target.closest("[data-param]");
     if (!control) return;
     const channel = control.closest(".r10-channel-strip");
-    const status = mixer.querySelector(".r10-mixer-status");
-    if (status) status.textContent = `${channel?.querySelector("[data-channel-name]")?.textContent || "Master"} · parámetro actualizado`;
+    status((channel?.querySelector("[data-channel-name]")?.textContent || "Master") + " · parámetro actualizado");
   });
   mixer.addEventListener("click", event => {
     const button = event.target.closest("button");
-    if (!button) return;
-    const channel = button.closest(".r10-channel-strip");
+    const channel = event.target.closest(".r10-channel-strip");
+    if (!button) {
+      if (channel && !event.target.closest("input,select,summary,label")) selectChannel(channel);
+      return;
+    }
+    if (channel && !button.dataset.action) selectChannel(channel);
     const toggle = button.dataset.toggle;
     if (toggle) {
       const active = button.getAttribute("aria-pressed") !== "true";
       button.setAttribute("aria-pressed",String(active));
       button.classList.toggle("is-on",active);
-      if (toggle === "mute") channel?.classList.toggle("is-muted",active);
-      if (toggle === "solo") channel?.classList.toggle("is-solo",active);
-      if (toggle === "lpf" || toggle === "hpf") button.textContent = active ? "ON" : "OFF";
-      if (toggle === "insert-bypass" || toggle === "master-bypass") button.textContent = active ? "BYPASSED" : "BYPASS";
-      if (toggle === "return-mute") button.closest(".r10-return-row")?.classList.toggle("is-muted",active);
-      if (toggle === "dim") button.classList.toggle("is-dimmed",active);
+      if (toggle.endsWith("-mute") || toggle === "mute") channel?.classList.toggle("is-muted",active);
+      if (toggle.endsWith("-solo") || toggle === "solo") {
+        if (channel) {
+          channel.classList.toggle("is-solo",active);
+          const anySolo = channels().some(item => item.classList.contains("is-solo"));
+          channels().forEach(item => item.classList.toggle("is-solo-muted",anySolo && !item.classList.contains("is-solo")));
+          channels().filter(item => item.classList.contains("is-solo")).forEach(item => {
+            const mute = item.querySelector('[data-toggle$="-mute"],[data-toggle="mute"]');
+            if (mute?.getAttribute("aria-pressed") === "true") {
+              mute.setAttribute("aria-pressed","false");
+              item.classList.remove("is-muted");
+            }
+          });
+        }
+      }
+      if (toggle.includes("lpf-on") || toggle.includes("hpf-on")) button.textContent = active ? "ON" : "OFF";
+      if (toggle.includes("bypass")) button.textContent = active ? "BYPASSED" : "BYPASS";
+      if (toggle === "dim") mixer.classList.toggle("is-dimmed",active);
+      if (toggle.startsWith("fx-return-mute-")) button.closest(".r10-return-row")?.classList.toggle("is-muted",active);
+      if (toggle === "delay-comp") button.textContent = active ? "ON" : "OFF";
     }
     const action = button.dataset.action;
     if (action === "add-channel") createChannel();
     if (action === "duplicate-channel" && channel) createChannel(channel);
     if (action === "delete-channel" && channel) {
       if (channels().length > 1 && window.confirm("¿Eliminar este canal?")) {
-        channel.remove();
-        refreshChannelNames();
-      } else if (channels().length === 1) {
-        const status = mixer.querySelector(".r10-mixer-status");
-        if (status) status.textContent = "Reason requiere al menos un canal.";
-      }
+        channel.remove();refreshChannelNames();
+      } else if (channels().length === 1) status("Reason requiere al menos un canal.");
     }
     if (action === "rename-channel" && channel) {
       const label = channel.querySelector("[data-channel-name]");
-      const next = window.prompt("Nombre del canal",label.textContent);
-      if (next?.trim()) {
-        label.textContent = next.trim().slice(0,40);
-        channel.setAttribute("aria-label",`Canal ${next.trim()}`);
-      }
+      const next = window.prompt("Nombre del canal",label?.textContent || "");
+      if (next?.trim() && label) label.textContent = next.trim().slice(0,40);
     }
-    if (action === "mute-all") mixer.querySelectorAll('.r10-channel-strip [data-toggle="mute"]').forEach(item => {
-      item.setAttribute("aria-pressed","false"); item.classList.remove("is-on"); item.closest(".r10-channel-strip")?.classList.remove("is-muted");
-    });
-    if (action === "solo-all") mixer.querySelectorAll('.r10-channel-strip [data-toggle="solo"]').forEach(item => {
-      item.setAttribute("aria-pressed","false"); item.classList.remove("is-on"); item.closest(".r10-channel-strip")?.classList.remove("is-solo");
-    });
-    if (action === "browse-insert" || action === "browse-master-insert" || action === "edit-send" || action === "add-send") {
-      const status = mixer.querySelector(".r10-mixer-status");
-      if (status) status.textContent = "El navegador de dispositivos FX se conecta en la siguiente fase.";
+    if (action === "mute-all") {
+      mixer.querySelectorAll('.r10-channel-strip [data-toggle$="-mute"],.r10-channel-strip [data-toggle="mute"]').forEach(item => {
+        item.setAttribute("aria-pressed","false");item.closest(".r10-channel-strip")?.classList.remove("is-muted");
+      });
     }
-    if (action === "rack" || action === "sequencer") document.querySelector(`[data-view="${action}"]`)?.click();
+    if (action === "solo-all") {
+      mixer.querySelectorAll('.r10-channel-strip [data-toggle$="-solo"],.r10-channel-strip [data-toggle="solo"]').forEach(item => {
+        item.setAttribute("aria-pressed","false");item.closest(".r10-channel-strip")?.classList.remove("is-solo","is-solo-muted");
+      });
+    }
+    if (["edit-send","edit-return","browse-insert","browse-master-insert","output-select","spectrum-eq","assign-insert-button","assign-master-button"].includes(action)) {
+      status("Control visual activo · routing y dispositivos FX requieren la siguiente fase de audio.");
+    }
+    if (action === "reset-master-meter") {
+      mixer.querySelectorAll("[data-meter]").forEach(meter => meter.textContent = "0");
+      status("Master Meter reiniciado.");
+    }
+    if (action === "rack" || action === "sequencer") document.querySelector('[data-view="' + action + '"]')?.click();
   });
+  mixer.addEventListener("dblclick", event => {
+    const summary = event.target.closest(".r10-section > summary");
+    if (!summary) return;
+    event.preventDefault();
+    const source = summary.parentElement;
+    const sectionName = source.dataset.section;
+    const nextOpen = !source.open;
+    mixer.querySelectorAll('.r10-section[data-section="' + sectionName + '"]').forEach(item => item.open = nextOpen);
+  });
+  refreshChannelNames();
 }
 async function boot() {
   mount("browser-panel", renderBrowser);
