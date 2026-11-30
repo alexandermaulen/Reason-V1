@@ -28,7 +28,8 @@
     "notes": [
       "Los parámetros y la organización de secciones proceden del manual.",
       "Los valores de frecuencia no especificados por el manual se dejan sin rango numérico.",
-      "La distribución 61/39 es una decisión de implementación para esta referencia visual; no es una medida oficial del manual."
+      "La distribución 61/39 es una decisión de implementación para esta referencia visual; no es una medida oficial del manual.",
+      "INPUT contiene el subapartado SIGNAL PATH, con INSERT PRE y DYN POST EQ, tal como se muestra en la página 435 del manual."
     ]
   },
   "layout": {
@@ -65,7 +66,6 @@
     },
     "channelSectionOrder": [
       "input",
-      "signalPath",
       "dynamics",
       "eq",
       "inserts",
@@ -192,6 +192,20 @@
             "label": "FILTERS TO DYN S/C",
             "type": "toggle",
             "default": false
+          },
+          {
+            "id": "insertPre",
+            "label": "INSERT PRE",
+            "type": "toggle",
+            "default": false,
+            "group": "signalPath"
+          },
+          {
+            "id": "dynamicsPostEq",
+            "label": "DYN POST EQ",
+            "type": "toggle",
+            "default": false,
+            "group": "signalPath"
           }
         ]
       },
@@ -563,25 +577,6 @@
             "type": "editableLabel"
           }
         ]
-      },
-      "signalPath": {
-        "title": "SIGNAL PATH",
-        "visibleByDefault": false,
-        "controls": [
-          {
-            "id": "insertPre",
-            "label": "INSERT PRE",
-            "type": "toggle",
-            "default": false
-          },
-          {
-            "id": "dynamicsPostEq",
-            "label": "DYN POST EQ",
-            "type": "toggle",
-            "default": false
-          }
-        ],
-        "notes": "El orden se determina por la combinación de ambos botones, según el manual Reason 10.3."
       }
     }
   },
