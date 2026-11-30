@@ -274,7 +274,7 @@ function bindMixerControls() {
     }
     const selected=channels().find(x=>x.classList.contains("is-selected"))||channels()[0],sel=m.querySelector("[data-spectrum-channel]");
     sel.innerHTML=channels().map((x,i)=>`<option value="${x.dataset.channelId}">${x.querySelector("[data-channel-name]")?.textContent||"Channel "+(i+1)}</option>`).join("");
-    m.dataset.channelId=selected?.dataset.channelId||"channel-1";sel.value=m.dataset.channelId;m.hidden=false;setupSpectrumChannel();syncSpectrumReadout();drawSpectrum();
+    m.dataset.channelId=selected?.dataset.channelId||"channel-1";m.dataset.follow=m.querySelector("[data-spectrum-follow]").checked?"1":"0";sel.value=m.dataset.channelId;m.hidden=false;setupSpectrumChannel();syncSpectrumReadout();drawSpectrum();
   }
   function bandPoint(b,w,h){return{x:Math.max(0,Math.min(w,w*Math.log(b.frequency/20)/Math.log(1100))),y:h/2-b.gain/20*(h/2-20)};}
   function updateSpectrumBand(i,v){const b=spectrumBands[i];Object.assign(b,v);reasonSpectrum.setBand(document.getElementById("reason-spectrum-window").dataset.channelId,i,v);syncSpectrumReadout();}
