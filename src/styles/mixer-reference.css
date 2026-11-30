@@ -129,7 +129,7 @@
 .r10-master-fader input{height:100%}
 .r10-master-footer{flex:0 0 38px;padding:2px;gap:2px}
 .r10-master-footer button{font-size:7px;padding:2px 3px}
-.r10-mixer-status{display:none}
+.r10-mixer-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:760px){
  .r10-mixer-columns{grid-template-columns:minmax(0,43%) minmax(0,57%);min-width:0}
  .r10-channel-list>.r10-channel-strip{flex-basis:100%;width:100%}
