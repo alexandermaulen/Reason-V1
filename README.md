@@ -25,7 +25,7 @@ El modo Adaptativo es una disposición transversal, no una versión desktop redu
 ## Estado técnico
 
 - Shell base S1 implementada y validada inicialmente en iPhone.
-- M2 Main Mixer integrado mediante PR #9. Incluye cuatro tiras y controles HTML de interfaz.
+- Main Mixer: reconstrucción visual de referencia Reason 10 en progreso. Arranca con un canal y permite añadir tiras dinámicamente mediante `+ ADD CHANNEL`; incluye FX Sends y sección Master. Controles aún de interfaz, sin motor DSP ni procesamiento de audio real.
 - El Mixer aún no representa una copia visual fiel de Reason 10 y no incluye motor DSP, audio real, ruteo, plugins cargables, automatización ni medidores reales.
 - Los cinco modos están incorporados como estructura de navegación/layout; requieren QA responsive en dispositivo real.
 - Rack, Browser y Sequencer continúan siendo prototipos visuales; no equivalen a dispositivos ni edición funcional completa.
