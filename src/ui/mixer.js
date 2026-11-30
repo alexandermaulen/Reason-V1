@@ -29,14 +29,21 @@ const section = (id, title, body, open = false, extra = "") => `
 function renderBand(band, channelId) {
   const mid = band.id === "hmf" || band.id === "lmf";
   const key = (control) => param("eq-" + band.id, control, channelId);
-  const modeButton = mid ? toggle("E", key("enable"), false, "r10-square") : toggle("BELL", key("mode"), true, "r10-square");
+  const ranges = {
+    hf:{frequency:[1500,22000],value:11750,unit:"kHz"},
+    hmf:{frequency:[600,7000],value:3800,unit:"kHz"},
+    lmf:{frequency:[200,2000],value:1100,unit:"kHz"},
+    lf:{frequency:[40,600],value:320,unit:"Hz"}
+  };
+  const range = ranges[band.id];
+  const modeButton = mid ? "" : toggle("BELL", key("mode"), false, "r10-square");
   return `
     <div class="r10-eq-band">
       <b class="r10-band-name">${escapeHtml(band.label)}</b>
       <div class="r10-band-controls ${mid ? "is-parametric" : "is-shelf"}">
-        ${knob("dB",band.color,0,key("gain"),{min:-18,max:18})}
-        ${knob("kHz",band.color,[65,55,42,28][["hf","hmf","lmf","lf"].indexOf(band.id)] ?? 50,key("frequency"))}
-        ${mid ? knob("Q",band.color,35,key("q"),{min:0.1,max:10,step:0.1}) : ""}
+        ${knob("dB",band.color,0,key("gain"),{min:-20,max:20})}
+        ${knob(range.unit,band.color,range.value,key("frequency"),{min:range.frequency[0],max:range.frequency[1]})}
+        ${mid ? knob("Q",band.color,1.6,key("q"),{min:0.7,max:2.5,step:0.01}) : ""}
         ${modeButton}
       </div>
     </div>`;
@@ -87,13 +94,13 @@ function renderChannel(channelConfig, index) {
   const filterBody = `
     <div class="r10-filter-row">
       <span>LPF</span>${toggle("ON",key("eq","lpf-on"))}
-      ${knob("kHz","orange",70,key("eq","lpf-frequency"))}
+      ${knob("kHz","orange",10000,key("eq","lpf-frequency"),{min:100,max:20000})}
     </div>
     <div class="r10-filter-row">
       <span>HPF</span>${toggle("ON",key("eq","hpf-on"))}
-      ${knob("Hz","orange",30,key("eq","hpf-frequency"))}
+      ${knob("Hz","orange",1000,key("eq","hpf-frequency"),{min:20,max:4000})}
     </div>
-    <div class="r10-eq-global">${toggle("EQ ON",key("eq","on"),true)}${toggle("FILTERS TO DYN S/C",key("eq","filters-sidechain"))}</div>
+    <div class="r10-eq-global">${toggle("EQ ON",key("eq","on"),true)}${toggle("E",key("eq","e-mode"))}${toggle("FILTERS TO DYN S/C",key("eq","filters-sidechain"))}<button type="button" class="r10-square" data-action="spectrum-eq" aria-label="Spectrum EQ Window">SPECTRUM</button></div>
     <div class="r10-eq-bands">${eq.bands.map(band => renderBand(band,index)).join("")}</div>`;
   const insertBody = `
     <button type="button" class="r10-wide-button" data-toggle="${key("inserts","bypass")}">BYPASS</button>
