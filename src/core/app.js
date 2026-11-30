@@ -47,7 +47,7 @@ function bindMixerControls() {
       output.value = `${control.value}${suffix}`;
       output.textContent = output.value;
     }
-    const channel = control.closest(".reason-channel");
+    const channel = control.closest(".r10-channel-strip, .reason-channel");
     const name = channel?.querySelector(".reason-channel-head strong")?.textContent ?? "Channel";
     if (feedback()) feedback().textContent = `${name} · ${control.dataset.param}: ${control.value}`;
   });
@@ -61,7 +61,7 @@ function bindMixerControls() {
   mixer.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;
-    const channel = button.closest(".reason-channel");
+    const channel = button.closest(".r10-channel-strip, .reason-channel");
     const toggle = button.dataset.toggle;
     if (toggle) {
       const active = button.getAttribute("aria-pressed") !== "true";
@@ -86,7 +86,7 @@ function bindMixerControls() {
         const template = list.querySelector(".r10-channel-strip");
         if (template) {
           const clone = template.cloneNode(true);
-          clone.setAttribute("aria-label", `Canal Channel ${next}`);
+          clone.setAttribute("aria-label", `Canal ${next}`);
           const title = clone.querySelector(".r10-channel-name");
           if (title) title.textContent = `Channel ${next}`;
           clone.querySelectorAll("[data-param]").forEach((control) => {
