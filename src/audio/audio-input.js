@@ -26,7 +26,7 @@ export class ReasonAudioInput {
   }
 
   async loadFile(file) {
-    if (!file || !file.type.startsWith("audio/")) {
+    if (!file || (!file.type.startsWith("audio/") && !/\.(wav|mp3|m4a|aac|aiff|aif|ogg|flac|opus)$/i.test(file.name))) {
       throw new Error("Selecciona un archivo de audio válido.");
     }
     const context = await this.contextReady();
