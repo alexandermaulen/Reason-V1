@@ -41,10 +41,10 @@
       "position": "right",
       "fixed": true,
       "alwaysVisible": true,
-      "widthPercent": 55.9
+      "widthPercent": 39
     },
     "channels": {
-      "widthPercent": 44.1,
+      "widthPercent": 61,
       "initialCount": 1,
       "allowAdd": true,
       "allowDelete": true,
@@ -82,7 +82,7 @@
     ]
   },
   "artwork": {
-    "style": "Reason 10 hardware-inspired compact mixer",
+    "style": "Reason 10.3 Main Mixer — compact reference reconstruction",
     "font": {
       "family": [
         "Arial",
