@@ -3,38 +3,13 @@ import { renderRack } from "../ui/rack.js";
 import { renderMixer } from "../ui/mixer.js";
 import { renderSequencer } from "../ui/sequencer.js";
 import { renderTransport } from "../ui/transport.js";
+import { bindWorkspaceNavigation } from "./workspace.js";
 
 const mount = (id, renderer) => {
   const target = document.getElementById(id);
   if (!target) throw new Error(`Missing workspace region: #${id}`);
   target.innerHTML = renderer();
 };
-
-function boot() {
-  mount("browser-panel", renderBrowser);
-  mount("rack-panel", renderRack);
-  mount("mixer-panel", renderMixer);
-  mount("sequencer-panel", renderSequencer);
-  mount("transport-panel", renderTransport);
-  bindWorkspaceNavigation();
-  bindTransportDemo();
-  bindMixerControls();
-}
-
-function bindWorkspaceNavigation() {
-  const workspace = document.getElementById("workspace");
-  document.querySelectorAll("[data-view]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const view = button.dataset.view;
-      workspace.dataset.view = view;
-      document.querySelectorAll("[data-view]").forEach((item) => {
-        const active = item === button;
-        item.classList.toggle("is-active", active);
-        item.setAttribute("aria-pressed", String(active));
-      });
-    });
-  });
-}
 
 function bindTransportDemo() {
   const play = document.querySelector("[data-transport='play']");
@@ -106,12 +81,22 @@ function bindMixerControls() {
     const action = button.dataset.action;
     if (action === "mute-all") mixer.querySelectorAll('[data-toggle="mute"]').forEach((item) => { item.setAttribute("aria-pressed","false"); item.closest(".reason-channel")?.classList.remove("is-muted"); });
     if (action === "solo-all") mixer.querySelectorAll('[data-toggle="solo"]').forEach((item) => { item.setAttribute("aria-pressed","false"); item.closest(".reason-channel")?.classList.remove("is-solo"); });
-    if (action === "browse-insert") { if (feedback()) feedback().textContent = "Insert FX: el navegador de patches se conectará en la fase de dispositivos."; }
+    if (action === "browse-insert" && feedback()) feedback().textContent = "Insert FX: el navegador de patches se conectará en la fase de dispositivos.";
     if (action === "rack" || action === "sequencer") {
-      const nav = document.querySelector(`[data-view="${action}"]`);
-      nav?.click();
+      document.querySelector(`[data-view="${action}"]`)?.click();
     }
   });
+}
+
+function boot() {
+  mount("browser-panel", renderBrowser);
+  mount("rack-panel", renderRack);
+  mount("mixer-panel", renderMixer);
+  mount("sequencer-panel", renderSequencer);
+  mount("transport-panel", renderTransport);
+  bindWorkspaceNavigation();
+  bindTransportDemo();
+  bindMixerControls();
 }
 
 try {
