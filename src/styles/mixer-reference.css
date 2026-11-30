@@ -82,3 +82,58 @@
 .r10-mixer-status{height:14px;background:#202627;color:#b7c4b9;font:7px monospace;padding:2px 4px}
 .r10-mixer-reference [data-param]:focus-visible,.r10-mixer-reference button:focus-visible{outline:2px solid #326b91;outline-offset:1px}
 @media(max-width:760px){.r10-mixer-columns{grid-template-columns:minmax(105px,1fr) minmax(130px,1.12fr);min-width:260px}.r10-channel-list{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}.r10-mixer-reference{overflow:auto}.mixer-panel{overflow:auto}}
+
+/* --- Reference-locked geometry: no fluid enlargement of controls --- */
+.mixer-panel{overflow:auto!important;background:#c8c9c8}
+.r10-mixer-reference{width:100%;height:100%;min-height:620px;overflow:auto;background:#c8c9c8;font-family:Arial,Helvetica,sans-serif}
+.r10-mixer-columns{height:100%;min-height:620px;display:grid;grid-template-columns:minmax(0,43%) minmax(0,57%);gap:1px;background:#242828;align-items:stretch}
+.r10-channel-list{height:100%;min-width:0;display:flex;flex-direction:row;align-items:stretch;gap:1px;overflow-x:auto;overflow-y:hidden}
+.r10-channel-list>.r10-channel-strip{flex:0 0 100%;width:100%;height:100%;min-width:0}
+.r10-channel-strip{height:100%;min-height:620px;display:flex;flex-direction:column;background:#c7c9c8;border:0}
+.r10-eq-head{height:24px;flex:0 0 24px;justify-content:flex-start;gap:5px;padding:0 4px;background:#171a1a;color:#f0a52c;border-bottom:1px solid #626665}
+.r10-eq-head strong{font-size:9px}
+.r10-eq-curve{width:31px;height:19px;display:flex;align-items:center;justify-content:center;margin-left:2px;background:linear-gradient(#eee,#b9bdbb);border:1px solid #747977;color:#444;font-size:17px}
+.r10-eq-head .r10-add-channel{margin-left:auto;width:20px;height:18px;padding:0;font-size:13px;line-height:14px}
+.r10-eq-controls{flex:0 0 44%;min-height:0;padding:2px 4px;background:#c9cbca;display:flex;flex-direction:column}
+.r10-filter-row{height:25px;min-height:25px;flex:0 0 25px;border-bottom:1px solid #9b9f9d}
+.r10-check-row{height:21px;min-height:21px;flex-basis:21px}
+.r10-eq-band{flex:1 1 0;min-height:0;padding:2px 0;border-top:1px solid #929795}
+.r10-band-name{font-size:8px;margin-bottom:0}
+.r10-band-controls{height:calc(100% - 10px);grid-template-columns:repeat(4,minmax(0,1fr))}
+.r10-knob{width:21px;height:21px}
+.r10-eq-bottom{display:none}
+.r10-inserts{flex:0 0 16%;min-height:88px;border-top:2px solid #111}
+.r10-inserts header,.r10-master-inserts header{height:17px;line-height:13px;padding:2px 4px}
+.r10-wide-button{height:19px;margin:4px 4px;width:calc(100% - 8px)}
+.r10-rotary-row{height:calc(100% - 27px);min-height:54px;border-bottom:1px solid #777}
+.r10-output{flex:1 1 auto;min-height:0;margin-top:0;padding:2px 4px 0;border-top:2px solid #111;display:flex;flex-direction:column}
+.r10-mono-row{height:32px;min-height:32px;flex:0 0 32px}
+.r10-mute-row{height:27px;min-height:27px;flex:0 0 27px}
+.r10-meter-fader{height:auto;min-height:90px;flex:1 1 auto;padding:2px 0}
+.r10-output-label{flex:0 0 14px}
+.r10-output footer{flex:0 0 23px;padding:2px 0}
+.r10-channel-name{flex:0 0 20px;font-size:9px;line-height:16px;padding:1px}
+.r10-fx-column{height:100%;min-height:620px;display:flex;flex-direction:column;background:#c8cac9}
+.r10-fx-head{height:24px;flex:0 0 24px;padding:0 4px}
+.r10-send-list{flex:1 1 auto;min-height:0;padding:0 3px;display:flex;flex-direction:column}
+.r10-send-row{height:auto;min-height:35px;flex:1 1 0;grid-template-columns:14px 12px minmax(22px,.65fr) minmax(54px,1.3fr);gap:3px}
+.r10-send-row input{appearance:none;height:8px;border-radius:6px;background:#333;border:1px solid #111;outline:none}
+.r10-send-row input::-webkit-slider-thumb{appearance:none;width:25px;height:25px;border-radius:50%;background:linear-gradient(#fff,#d8dcda);border:1px solid #b0b5b2;box-shadow:0 1px 2px #555}
+.r10-send-row input::-moz-range-thumb{width:23px;height:23px;border-radius:50%;background:linear-gradient(#fff,#d8dcda);border:1px solid #b0b5b2}
+.r10-send-patch span{height:17px;font-size:8px}
+.r10-send-patch button{font-size:8px;padding:2px 6px}
+.r10-master-inserts{flex:0 0 17%;min-height:90px}
+.r10-master-rotary{height:calc(100% - 42px);min-height:45px}
+.r10-master-output{flex:1 1 0;min-height:125px;height:auto;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);padding:4px 3px}
+.r10-master-meter .tall{height:100%;min-height:95px;width:19px}
+.r10-master-fader input{height:100%}
+.r10-master-footer{flex:0 0 38px;padding:2px;gap:2px}
+.r10-master-footer button{font-size:7px;padding:2px 3px}
+.r10-mixer-status{display:none}
+@media(max-width:760px){
+ .r10-mixer-columns{grid-template-columns:minmax(0,43%) minmax(0,57%);min-width:0}
+ .r10-channel-list>.r10-channel-strip{flex-basis:100%;width:100%}
+ .r10-send-row{grid-template-columns:12px 10px minmax(17px,.65fr) minmax(45px,1.3fr);gap:2px}
+ .r10-send-patch span{font-size:7px}
+ .r10-master-footer button{min-width:0}
+}
