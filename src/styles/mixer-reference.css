@@ -137,3 +137,47 @@
  .r10-send-patch span{font-size:7px}
  .r10-master-footer button{min-width:0}
 }
+
+/* Manual-based Mixer v1: compact channel surface and interactive controls */
+.r10-channel-strip{flex:0 0 100%;min-width:0;position:relative}
+.r10-channel-list{flex:1 1 auto;min-width:0}
+.r10-eq-head .r10-add-channel{margin-left:auto}
+.r10-knob-control{position:relative;min-width:0}
+.r10-knob-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:2;cursor:ns-resize;touch-action:none}
+.r10-knob-input:focus-visible+.r10-knob{outline:2px solid #286da0;outline-offset:2px}
+.r10-knob-input:active+.r10-knob{filter:brightness(1.15)}
+.r10-advanced-section{background:#b9bcba;border-bottom:1px solid #858a87;font-size:8px}
+.r10-advanced-section summary{height:15px;padding:2px 4px;background:#171a1a;color:#e7e9e8;font-weight:bold;cursor:pointer;list-style:none}
+.r10-advanced-section summary:after{content:"＋";float:right}
+.r10-advanced-section[open] summary:after{content:"−"}
+.r10-advanced-body{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:5px}
+.r10-advanced-body .r10-knob{width:18px;height:18px}
+.r10-advanced-body button{font-size:7px}
+.r10-channel-sends{display:none}
+.r10-channel-sends header,.r10-master-returns header{height:15px;background:#171a1a;color:#e7e9e8;padding:2px 4px;font-size:8px;font-weight:bold}
+.r10-channel-send{display:flex;align-items:center;gap:4px;height:16px;padding:1px 4px;font-size:7px}
+.r10-channel-send span{width:9px}
+.r10-channel-send input{flex:1;min-width:0;height:8px;accent-color:#479a58}
+.r10-output-label button{width:100%;border:0;border-top:1px solid #858987;background:transparent;font-size:7px;color:#222}
+.r10-output footer{gap:2px;flex-wrap:nowrap}
+.r10-output footer button{padding:2px 3px;min-width:0;flex:1;font-size:6px}
+.r10-return-row{height:20px;display:grid;grid-template-columns:12px minmax(0,1fr) 38px 16px;gap:3px;align-items:center;padding:1px 3px;border-bottom:1px solid #999;font-size:7px}
+.r10-return-row input{width:100%;min-width:0;height:9px;accent-color:#4a9959}
+.r10-return-row button{padding:0;border:1px solid #555;background:#ddd;font-size:7px}
+.r10-return-row.is-muted{opacity:.45}
+.r10-master-returns{flex:0 0 auto;max-height:112px;overflow:auto;background:#c5c7c6;border-top:2px solid #151718}
+.r10-master-returns header{position:sticky;top:0}
+.r10-master-inserts{flex:0 0 15%;min-height:75px}
+.r10-master-rotary{min-height:38px}
+.r10-send-row{grid-template-columns:12px 10px minmax(18px,.65fr) minmax(48px,1.3fr)}
+.r10-send-row input{touch-action:pan-x}
+.r10-channel-strip.is-muted .r10-channel-name{background:#d58b84!important}
+.r10-channel-strip.is-solo .r10-channel-name{background:#72d18a!important}
+.r10-mixer-reference button{cursor:pointer}
+.r10-mixer-reference button:active{filter:brightness(.9)}
+@media(max-width:760px){
+ .r10-mixer-columns{grid-template-columns:minmax(0,43%) minmax(0,57%)}
+ .r10-channel-list>.r10-channel-strip{flex-basis:100%;width:100%}
+ .r10-master-returns{max-height:90px}
+ .r10-output footer button{font-size:6px;padding:2px 1px}
+}
