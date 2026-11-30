@@ -671,3 +671,22 @@
  #mixer-panel .r10-master-comp-controls .r10-knob{width:12px;height:12px}
  #mixer-panel .r10-master-returns .r10-return-row{grid-template-columns:7px minmax(0,1fr) 18px 9px}
 }
+
+/* Final compact corrections: FX Returns fit as five real controls per row */
+#mixer-panel .r10-master-returns .r10-return-row{
+  grid-template-columns:8px minmax(0,1fr) minmax(18px,.7fr) 19px 10px !important;
+}
+#mixer-panel .r10-master-returns .r10-return-row .r10-knob-control,
+#mixer-panel .r10-master-returns .r10-return-row .r10-return-meter{display:none!important}
+#mixer-panel .r10-master-returns .r10-return-row>button[data-action="edit-return"]{
+  display:block;min-width:0;width:19px;height:10px;font-size:5px;padding:0;
+}
+#mixer-panel .r10-master-returns .r10-return-row>button[data-toggle="return-mute"]{
+  display:block;min-width:0;width:10px;height:10px;font-size:5px;padding:0;
+}
+#mixer-panel .r10-master-returns .r10-return-row>input[type="range"]{
+  min-width:0;width:100%;height:5px;
+}
+#mixer-panel .r10-master-compressor .r10-master-comp-controls input[type="checkbox"]{
+  width:8px;height:8px;margin:0;
+}
