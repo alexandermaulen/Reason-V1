@@ -177,3 +177,15 @@
   #mixer-panel .r10-return-row{grid-template-columns:7px minmax(0,1fr) 16px 16px 4px 15px 9px}
   #mixer-panel .r10-send-row{grid-template-columns:8px 5px minmax(0,1fr) 15px 4px 15px}
 }
+
+/* Master section headers stay visible when global channel sections are hidden */
+#mixer-panel .r10-master-empty-input{flex:0 0 17px;min-height:17px;overflow:hidden;background:#c5c7c6;border-bottom:1px solid #8e9390}
+#mixer-panel .r10-master-empty-input[open]{flex-basis:35px}
+#mixer-panel .r10-master-empty-body{height:18px;background:#c5c7c6}
+#mixer-panel .r10-master-strip .is-content-hidden{overflow:hidden}
+#mixer-panel .r10-master-strip .is-content-hidden>:not(.r10-section-heading){display:none!important}
+#mixer-panel .r10-channel-strip.is-solo-muted{opacity:.35}
+#mixer-panel .r10-mixer-reference.is-dimmed .r10-master-output-body{filter:brightness(.8)}
+#mixer-panel .r10-channel-header [data-action="add-channel"]{font-weight:bold;font-size:10px}
+#mixer-panel .r10-knob-control{position:relative}
+#mixer-panel .r10-knob-input{z-index:2;left:50%;top:0;transform:translateX(-50%)}
