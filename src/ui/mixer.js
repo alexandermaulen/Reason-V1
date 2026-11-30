@@ -167,7 +167,7 @@ function renderMaster(config) {
   const sends = Array.from({length:sendCount},(_,i)=>`
     <div class="r10-send-row">
       <b>${i+1}</b><span class="r10-led-stack"><i></i><i></i><i></i></span>
-      <span class="r10-send-name" data-send-name="master-${i+1}">${i===0?"RV7000 2":i===1?"AMB Blue Room":"FX Send "+(i+1)}</span>
+      <span class="r10-send-name" data-send-name="master-${i+1}">FX SEND ${i+1}</span>
       ${knob("LEVEL","green",i<2?50:0,"master-send-"+(i+1),{min:0,max:127})}
       <span class="r10-send-meter" data-meter="master-send-${i+1}"></span>
       <button type="button" data-action="edit-send" data-index="${i+1}">EDIT</button>
@@ -175,7 +175,7 @@ function renderMaster(config) {
   const returns = Array.from({length:returnCount},(_,i)=>`
     <div class="r10-return-row">
       <b>${i+1}</b>
-      <span class="r10-return-name" data-return-name="master-${i+1}">${i===0?"RV7000 2":i===1?"AMB Blue Room":"FX Return "+(i+1)}</span>
+      <span class="r10-return-name" data-return-name="master-${i+1}">FX RETURN ${i+1}</span>
       ${knob("LEVEL","green",100,"fx-return-level-"+(i+1),{min:0,max:127})}
       ${knob("PAN","black",0,"fx-return-pan-"+(i+1),{min:-100,max:100})}
       <span class="r10-return-meter" data-meter="fx-return-${i + 1}"></span>
@@ -193,7 +193,7 @@ function renderMaster(config) {
   const masterFader = `
     <div class="r10-master-meter">
       <div class="r10-meter tall"><span>12</span><span>8</span><span>4</span><span>0</span><span>-6</span><span>-12</span><span>-20</span><span>-32</span><span>-48</span></div>
-      <b>LEVEL<br><span data-meter-mode>PEAK</span></b>
+      <button type="button" class="r10-meter-mode" data-action="cycle-meter-mode" data-mode="Peak" aria-label="Meter mode">PEAK</button>
       <button type="button" data-action="reset-master-meter">RESET</button>
       <button type="button" data-action="spectrum-eq" aria-label="Spectrum EQ">〰</button>
     </div>
@@ -207,6 +207,7 @@ function renderMaster(config) {
     </div>`;
   return `
     <aside class="r10-master-strip" aria-label="Master Section">
+      ${config.channel.sections.input.visibleByDefault ? `<section class="r10-master-empty-input" data-master-section="input"><header class="r10-section-heading"><span>INPUT</span><i></i></header><div class="r10-master-empty-body" aria-hidden="true"></div></section>` : ""}
       ${renderMasterCompressor(config)}
       <section class="r10-master-sends" data-master-section="fxSends" data-section="eq">
         <header class="r10-section-heading"><span>FX SEND</span><i></i></header>
