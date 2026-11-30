@@ -28,7 +28,7 @@ const channel = (name,index,config = {}) => `
     <div class="r10-filter-row"><span>LPF</span><button type="button" class="r10-mini-button" data-toggle="lpf" aria-pressed="false">ON</button>${knob("kHz","orange",70,`lpf-${index}`)}</div>
     <div class="r10-filter-row">${knob("Hz","orange",30,`hpf-freq-${index}`)}<span>HPF</span><button type="button" class="r10-mini-button" data-toggle="hpf" aria-pressed="false">ON</button></div>
     <div class="r10-filter-row r10-check-row"><span>FILTERS TO</span><label><input type="checkbox" data-param="filters-sidechain-${index}"> DYN S/C</label></div>
-    ${band("HF","red",65)}${band("HMF","green",55)}${band("LMF","blue",42)}${band("LF","charcoal",28)}
+    ${bands.map((item,i)=>band(item.label,item.color,[65,55,42,28][i] || 50)).join("")}
   </div>
   <section class="r10-inserts"><header>INSERTS</header><button type="button" class="r10-wide-button" data-toggle="insert-bypass" aria-pressed="false">BYPASS</button><div class="r10-rotary-row"><span>Rotary 1</span>${knob("Button 1","blue",38,`insert-rotary-${index}`)}<button class="r10-square" type="button" data-action="browse-insert">EDIT</button></div></section>
   <details class="r10-channel-sends"><summary>FX SENDS</summary>${Array.from({length:config.channel?.sections?.fxSends?.count || 8},(_,i)=>`<div class="r10-channel-send"><b>${i+1}</b><label>ON <input type="checkbox" data-param="channel-${index}-send-on-${i+1}"></label><input type="range" min="0" max="127" value="0" data-param="channel-${index}-send-level-${i+1}" aria-label="FX Send ${i+1} Level"><label>PRE <input type="checkbox" data-param="channel-${index}-send-pre-${i+1}"></label></div>`).join("")}</details>
