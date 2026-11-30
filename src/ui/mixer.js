@@ -212,7 +212,7 @@ function renderMaster(config) {
         <div class="r10-master-empty-body"></div>
       </details>
       ${renderMasterCompressor(config)}
-      <section class="r10-master-sends" data-master-section="fxSends" data-section="fxSends">
+      <section class="r10-master-sends" data-master-section="fxSends" data-section="eq">
         <header class="r10-section-heading"><span>FX SEND</span><i></i></header>
         <div class="r10-send-list">${sends}</div>
       </section>
