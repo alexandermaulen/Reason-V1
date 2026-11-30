@@ -50,6 +50,8 @@ function bindMixerControls() {
   };
   const selectChannel = channel => {
     channels().forEach(item => item.classList.toggle("is-selected",item === channel));
+    const spectrum=document.getElementById("reason-spectrum-window");
+    if(channel&&spectrum?.dataset.follow==="1"){const picker=spectrum.querySelector("[data-spectrum-channel]");if(picker){picker.value=channel.dataset.channelId;spectrum.dataset.channelId=channel.dataset.channelId;setupSpectrumChannel();syncSpectrumReadout();}}
     if (channel) status((channel.querySelector("[data-channel-name]")?.textContent || "Canal") + " · Edit Focus");
   };
   const createChannel = source => {
@@ -92,6 +94,12 @@ function bindMixerControls() {
     if (dial) dial.style.setProperty("--knob-value",control.value);
     const channel = control.closest(".r10-channel-strip");
     const label = channel?.querySelector("[data-channel-name]")?.textContent || "Master";
+    const p=control.dataset.param||"",id=channel?.dataset.channelId;
+    const bandMatch=p.match(/^channel-\\d+-eq-(hf|hmf|lmf|lf)-(gain|frequency|q)$/);
+    if(id&&bandMatch){const index={hf:0,hmf:1,lmf:2,lf:3}[bandMatch[1]],key=bandMatch[2],value=Number(control.value);reasonSpectrum.setBand(id,index,{[key]:value});if(spectrumBands[index])spectrumBands[index][key]=value;}
+    if(id&&p===id+"-fader-level")reasonSpectrum.setFader(id,Number(control.value));
+    if(p.includes("-lpf-frequency")&&id)reasonSpectrum.setFilter(id,"lpf",{enabled:channel.querySelector('[data-toggle="'+id+'-eq-lpf-on"]')?.getAttribute("aria-pressed")==="true",frequency:Number(control.value)});
+    if(p.includes("-hpf-frequency")&&id)reasonSpectrum.setFilter(id,"hpf",{enabled:channel.querySelector('[data-toggle="'+id+'-eq-hpf-on"]')?.getAttribute("aria-pressed")==="true",frequency:Number(control.value)});
     status(label + " · " + control.dataset.param + ": " + control.value);
   });
   mixer.addEventListener("change", event => {
@@ -128,7 +136,13 @@ function bindMixerControls() {
           });
         }
       }
-      if (toggle.includes("lpf-on") || toggle.includes("hpf-on")) button.textContent = active ? "ON" : "OFF";
+      if (toggle.includes("lpf-on") || toggle.includes("hpf-on")) {
+        button.textContent = active ? "ON" : "OFF";
+        const key=toggle.includes("lpf-on")?"lpf":"hpf",channelId=channel?.dataset.channelId;
+        const freq=channel?.querySelector('[data-param="'+channelId+"-eq-"+key+'-frequency"]');
+        if(channelId)reasonSpectrum.setFilter(channelId,key,{enabled:active,frequency:Number(freq?.value|| (key==="lpf"?18000:1000))});
+      }
+      if(toggle.endsWith("-eq-on")){const channelId=channel?.dataset.channelId;if(channelId)reasonSpectrum.setFilter(channelId,"eq",{enabled:active});}
       if (toggle.endsWith("-mode")) button.textContent = active ? "BELL" : "SHELF";
       if (toggle.includes("bypass")) button.textContent = active ? "BYPASSED" : "BYPASS";
       if (toggle === "dim") mixer.classList.toggle("is-dimmed",active);
