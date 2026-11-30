@@ -52,6 +52,46 @@ Decisión del usuario (30 NOV 2026):
 - [ ] Arte híbrido 2D/3D coherente, con materiales y volumen realistas; sin aspecto plano genérico ni exageración caricaturesca.
 - [ ] Ningún cambio de orientación altera el tamaño intrínseco de los canales o sus controles.
 
+
+## Paso 1 — Fuentes de audio reales: archivo y micrófono
+
+**Alcance implementado en rama feature:** se incorporan dos tipos de fuente seleccionables para el canal inicial `channel-1`. Se admite una fuente activa a la vez; cambiar de una a otra detiene y libera la anterior. No se mezclan ambas entradas simultáneamente en esta primera entrega.
+
+### Implementación
+
+- `src/audio/audio-input.js`: controlador de entrada. Carga archivos de audio, decodifica con `decodeAudioData`, crea un `AudioBufferSourceNode` para reproducción y obtiene el micrófono mediante `getUserMedia`/`MediaStreamAudioSourceNode`.
+- `src/audio/spectrum-engine.js`: añade una ganancia independiente de monitorización al final de la ruta. El analizador recibe señal antes de esa ganancia, por lo que puede medir el micrófono incluso con monitorización apagada.
+- `src/ui/transport.js`: añade FILE+, MIC, MON, Play y Stop, con selector de archivo oculto.
+- `src/core/app.js`: enlaza los controles y presenta el estado de la fuente tanto en Transporte como en el estado del Mixer.
+- `src/styles/devices.css`: estilos de estados para los controles de entrada.
+- `package.json`: incorpora los nuevos módulos de audio a la comprobación de sintaxis.
+
+### Seguridad y límites
+
+- La monitorización del micrófono comienza desactivada para evitar realimentación acústica. MON la activa de forma explícita; se recomienda usar auriculares.
+- El micrófono requiere permiso del usuario y contexto seguro HTTPS; Safari/Chrome pueden mostrar su diálogo de autorización.
+- Los archivos se procesan localmente en el navegador; no se suben a un servidor.
+- La fuente activa se detiene y las pistas del micrófono se liberan al pulsar STOP o abandonar la página.
+- La captura y reproducción no equivalen todavía a grabación en el Sequencer. REC sigue sin grabar audio.
+- La salida actual se conecta a la salida de audio del navegador; aún no existe ruteo completo de buses ni DSP de Dynamics/Signal Path.
+
+### Relación con el manual Reason 10.3
+
+El manual documenta selección de entrada y monitorización de Audio Tracks (pp. 133 y 143) y el enrutamiento de entradas hacia Mix Channel/Insert FX y Audio Track (pp. 481–482). La captura de micrófono y archivos mediante APIs web es una adaptación técnica para iPhone; no se atribuye al manual como comportamiento nativo del Reason de escritorio.
+
+### Criterios de prueba pendientes en iPhone 11
+
+- [ ] Importar y reproducir un WAV/MP3/M4A desde Archivos.
+- [ ] Confirmar señal audible por la salida del navegador.
+- [ ] Abrir Spectrum EQ y comprobar actividad del analizador con archivo.
+- [ ] Autorizar MIC y comprobar señal de entrada con MON apagado.
+- [ ] Activar MON con auriculares y comprobar audio sin realimentación.
+- [ ] Pulsar STOP y confirmar que la reproducción/captura se detiene y el micrófono queda liberado.
+- [ ] Cambiar archivo ↔ micrófono y verificar que nunca quedan dos fuentes conectadas.
+- [ ] Repetir pruebas en Safari y Chrome, portrait y landscape.
+
+**Estado:** código de primera integración añadido a la rama feature. QA real en iPhone 11 y CI de estos commits aún pendientes; no se ha integrado a `main` ni publicado a Pages.
+
 ## Criterios de aceptación funcional
 
 - [ ] Cada control expuesto tiene parámetro y acción reales, no solo respuesta visual.
