@@ -18,7 +18,7 @@
   background:#303433;scrollbar-width:thin;overscroll-behavior-x:contain;
 }
 #mixer-panel .r10-channel-strip{
-  flex:0 0 100%;width:100%;min-width:0;height:100%;min-height:0;
+  flex:0 0 50%;width:50%;min-width:0;height:100%;min-height:0;
   display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;
   background:var(--r10-panel);border-right:1px solid #727775;
   scrollbar-width:thin;overscroll-behavior:contain;
