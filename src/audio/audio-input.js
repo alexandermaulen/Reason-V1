@@ -29,6 +29,7 @@ export class ReasonAudioInput {
     if (!file || (!file.type.startsWith("audio/") && !/\.(wav|mp3|m4a|aac|aiff|aif|ogg|flac|opus)$/i.test(file.name))) {
       throw new Error("Selecciona un archivo de audio válido.");
     }
+    await this.stop();
     const context = await this.contextReady();
     const bytes = await file.arrayBuffer();
     this.buffer = await context.decodeAudioData(bytes);
