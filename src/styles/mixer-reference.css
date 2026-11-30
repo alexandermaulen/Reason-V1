@@ -379,3 +379,6 @@
   #mixer-panel .r10-channel-strip{flex-basis:50%;width:50%}
   #mixer-panel .r10-send-row{grid-template-columns:10px 8px minmax(13px,.7fr) minmax(34px,1.3fr)}
 }
+
+#mixer-panel .r10-master-output{flex:0 0 30%;height:30%}
+#mixer-panel .r10-master-footer{flex:0 0 8%;height:8%}
