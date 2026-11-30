@@ -178,7 +178,7 @@ function renderMaster(config) {
       <span class="r10-return-name" data-return-name="master-${i+1}">${i===0?"RV7000 2":i===1?"AMB Blue Room":"FX Return "+(i+1)}</span>
       ${knob("LEVEL","green",100,"fx-return-level-"+(i+1),{min:0,max:127})}
       ${knob("PAN","black",0,"fx-return-pan-"+(i+1),{min:-100,max:100})}
-      <span class="r10-return-meter" data-meter="fx-return-"+(i+1)"></span>
+      <span class="r10-return-meter" data-meter="fx-return-${i + 1}"></span>
       <button type="button" data-action="edit-return" data-index="${i+1}">EDIT</button>
       ${toggle("M","fx-return-mute-"+(i+1))}
     </div>`).join("");
