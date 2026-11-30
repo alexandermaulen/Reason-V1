@@ -286,7 +286,8 @@ function bindMixerControls() {
     for(let i=0;i<=10;i++){const x=i*w/10;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
     for(let i=0;i<=8;i++){const y=i*h/8;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
     if(an){const d=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(d);ctx.beginPath();ctx.strokeStyle="#aeb4b2";ctx.lineWidth=2;for(let x=0;x<w;x++){const hz=20*Math.pow(1100,x/w),bin=Math.min(d.length-1,Math.max(0,Math.round(hz/(reasonSpectrum.getContext().sampleRate/2)*d.length))),y=h-d[bin]/255*(h-16);x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}
-    ctx.beginPath();ctx.strokeStyle="#f2f2ef";ctx.lineWidth=2;ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();
+    ctx.beginPath();ctx.strokeStyle="#f2f2ef";ctx.lineWidth=2;
+    for(let x=0;x<w;x++){const hz=20*Math.pow(1100,x/w);let gain=0;spectrumBands.forEach(b=>{const oct=Math.log2(hz/Math.max(20,b.frequency));if(b.type==="peaking")gain+=b.gain*Math.exp(-Math.pow(oct*Math.max(.5,b.q)*1.35,2));else if(b.type==="highshelf")gain+=b.gain/(1+Math.exp(-oct*5));else gain+=b.gain/(1+Math.exp(oct*5));});const y=h/2-gain/40*(h-24);x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
     spectrumBands.forEach((b,i)=>{const p=bandPoint(b,w,h);ctx.beginPath();ctx.arc(p.x,p.y,i===Number(m.dataset.bandIndex||0)?10:7,0,Math.PI*2);ctx.fillStyle=i===Number(m.dataset.bandIndex||0)?"#f2f2ef":"#c5cac8";ctx.fill();ctx.strokeStyle="#202525";ctx.stroke();});
     spectrumFrame=requestAnimationFrame(drawSpectrum);
   }
