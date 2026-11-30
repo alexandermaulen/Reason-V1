@@ -18,7 +18,7 @@ const knob = (label, color = "orange", value = 50, key = "", options = {}) => {
 };
 
 const toggle = (label, key, active = false, className = "r10-mini-button") =>
-  `<button type="button" class="${className}" data-toggle="${escapeHtml(key)}" aria-pressed="${active}">${escapeHtml(label)}</button>`;
+  `<button type="button" class="${className}" data-toggle="${escapeHtml(key)}" data-default-pressed="${active}" aria-pressed="${active}">${escapeHtml(label)}</button>`;
 
 const section = (id, title, body, open = false, extra = "") => `
   <details class="r10-section ${extra}" data-section="${id}" ${open ? "open" : ""}>
