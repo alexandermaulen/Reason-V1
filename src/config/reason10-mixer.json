@@ -29,7 +29,9 @@
       "Los parámetros y la organización de secciones proceden del manual.",
       "Los valores de frecuencia no especificados por el manual se dejan sin rango numérico.",
       "La distribución 61/39 es una decisión de implementación para esta referencia visual; no es una medida oficial del manual.",
-      "INPUT contiene el subapartado SIGNAL PATH, con INSERT PRE y DYN POST EQ, tal como se muestra en la página 435 del manual."
+      "INPUT contiene el subapartado SIGNAL PATH, con INSERT PRE y DYN POST EQ, tal como se muestra en la página 435 del manual.",
+      "La página 429 indica que no existe una sección Input funcional en Master; cuando Input está visible globalmente, Master muestra un panel vacío.",
+      "Los nombres de dispositivos FX se muestran como etiquetas genéricas FX SEND/RETURN 1–8 hasta que se conecte un dispositivo real; no se simulan nombres de patches."
     ]
   },
   "layout": {
