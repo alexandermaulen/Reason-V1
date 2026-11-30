@@ -95,7 +95,7 @@ function bindMixerControls() {
     const channel = control.closest(".r10-channel-strip");
     const label = channel?.querySelector("[data-channel-name]")?.textContent || "Master";
     const p=control.dataset.param||"",id=channel?.dataset.channelId;
-    const bandMatch=p.match(/^channel-\\d+-eq-(hf|hmf|lmf|lf)-(gain|frequency|q)$/);
+    const bandMatch=p.match(/^channel-\d+-eq-(hf|hmf|lmf|lf)-(gain|frequency|q)$/);
     if(id&&bandMatch){const index={hf:0,hmf:1,lmf:2,lf:3}[bandMatch[1]],key=bandMatch[2],value=Number(control.value);reasonSpectrum.setBand(id,index,{[key]:value});if(spectrumBands[index])spectrumBands[index][key]=value;}
     if(id&&p===id+"-fader-level")reasonSpectrum.setFader(id,Number(control.value));
     if(p.includes("-lpf-frequency")&&id)reasonSpectrum.setFilter(id,"lpf",{enabled:channel.querySelector('[data-toggle="'+id+'-eq-lpf-on"]')?.getAttribute("aria-pressed")==="true",frequency:Number(control.value)});
@@ -251,7 +251,8 @@ function bindMixerControls() {
         if(e.target.matches("[data-spectrum-follow]"))m.dataset.follow=e.target.checked?"1":"0";
         if(e.target.matches("[data-filter]")){const key=e.target.dataset.filter,f=m.querySelector('[data-filter-freq="'+key+'"]');reasonSpectrum.setFilter(m.dataset.channelId,key,{enabled:e.target.checked,frequency:Number(f.value)});}
         if(e.target.matches("[data-spectrum-hfbell]"))updateSpectrumBand(0,{type:e.target.checked?"peaking":"highshelf"});
-        if(e.target.matches("[data-spectrum-lfbell]"))updateSpectrumBand(3,{type:e.target.checked?"peaking":"lowshelf"});\n        if(e.target.matches("[data-filters-sidechain]")){m.querySelector(".reason-spectrum-filter-controls")?.classList.toggle("is-unavailable",e.target.checked);reasonSpectrum.setFilter(m.dataset.channelId,"hpf",{enabled:m.querySelector('[data-filter="hpf"]').checked&&!e.target.checked,frequency:Number(m.querySelector('[data-filter-freq="hpf"]').value)});reasonSpectrum.setFilter(m.dataset.channelId,"lpf",{enabled:m.querySelector('[data-filter="lpf"]').checked&&!e.target.checked,frequency:Number(m.querySelector('[data-filter-freq="lpf"]').value)});}
+        if(e.target.matches("[data-spectrum-lfbell]"))updateSpectrumBand(3,{type:e.target.checked?"peaking":"lowshelf"});
+        if(e.target.matches("[data-filters-sidechain]")){m.querySelector(".reason-spectrum-filter-controls")?.classList.toggle("is-unavailable",e.target.checked);reasonSpectrum.setFilter(m.dataset.channelId,"hpf",{enabled:m.querySelector('[data-filter="hpf"]').checked&&!e.target.checked,frequency:Number(m.querySelector('[data-filter-freq="hpf"]').value)});reasonSpectrum.setFilter(m.dataset.channelId,"lpf",{enabled:m.querySelector('[data-filter="lpf"]').checked&&!e.target.checked,frequency:Number(m.querySelector('[data-filter-freq="lpf"]').value)});}
       });
       m.addEventListener("input",e=>{
         if(e.target.matches("[data-filter-freq]")){const key=e.target.dataset.filter;reasonSpectrum.setFilter(m.dataset.channelId,key,{enabled:m.querySelector('[data-filter="'+key+'"]').checked,frequency:Number(e.target.value)});}
