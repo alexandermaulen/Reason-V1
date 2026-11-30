@@ -434,9 +434,124 @@
           }
         ],
         "notes": [
-          "El manual especifica cuatro bandas: HF, HMF, LMF y LF.",
-          "HMF y LMF disponen de Q; HF y LF permiten Bell/Shelf.",
-          "No se asignan límites de frecuencia que no estén especificados en la documentación consultada."
+          "LPF: 100 Hz–20 kHz, pendiente 12 dB/octava.",
+          "HPF: 20 Hz–4 kHz, pendiente 18 dB/octava.",
+          "HF: shelf o bell, 1.5–22 kHz; HMF: 600 Hz–7 kHz y Q 0.70–2.50.",
+          "LMF: 200 Hz–2 kHz y Q 0.70–2.50; LF: shelf o bell, 40–600 Hz.",
+          "Ganancia de las cuatro bandas: ±20 dB. El botón E mantiene Q constante en HMF/LMF.",
+          "El manual no fija valores iniciales para estos parámetros; los valores mostrados al iniciar son solo estado visual de la maqueta."
+        ],
+        "controls": [
+          {
+            "id": "spectrumEqWindow",
+            "label": "SPECTRUM EQ WINDOW",
+            "type": "action"
+          },
+          {
+            "id": "lpf",
+            "label": "LPF",
+            "type": "filter",
+            "enabled": false,
+            "frequencyRangeHz": [
+              100,
+              20000
+            ],
+            "slope": "12dB/Oct"
+          },
+          {
+            "id": "hpf",
+            "label": "HPF",
+            "type": "filter",
+            "enabled": false,
+            "frequencyRangeHz": [
+              20,
+              4000
+            ],
+            "slope": "18dB/Oct"
+          },
+          {
+            "id": "on",
+            "label": "EQ ON",
+            "type": "toggle",
+            "default": true
+          },
+          {
+            "id": "eMode",
+            "label": "E",
+            "type": "toggle",
+            "default": false,
+            "description": "Mantiene Q constante en HMF/LMF."
+          },
+          {
+            "id": "filtersToDynamicsSidechain",
+            "label": "FILTERS TO DYN S/C",
+            "type": "toggle",
+            "default": false
+          },
+          {
+            "id": "hf",
+            "label": "HF",
+            "gainRangeDb": [
+              -20,
+              20
+            ],
+            "frequencyRangeHz": [
+              1500,
+              22000
+            ],
+            "mode": [
+              "Shelf",
+              "Bell"
+            ]
+          },
+          {
+            "id": "hmf",
+            "label": "HMF",
+            "gainRangeDb": [
+              -20,
+              20
+            ],
+            "frequencyRangeHz": [
+              600,
+              7000
+            ],
+            "qRange": [
+              0.7,
+              2.5
+            ]
+          },
+          {
+            "id": "lmf",
+            "label": "LMF",
+            "gainRangeDb": [
+              -20,
+              20
+            ],
+            "frequencyRangeHz": [
+              200,
+              2000
+            ],
+            "qRange": [
+              0.7,
+              2.5
+            ]
+          },
+          {
+            "id": "lf",
+            "label": "LF",
+            "gainRangeDb": [
+              -20,
+              20
+            ],
+            "frequencyRangeHz": [
+              40,
+              600
+            ],
+            "mode": [
+              "Shelf",
+              "Bell"
+            ]
+          }
         ]
       },
       "inserts": {
