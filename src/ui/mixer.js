@@ -54,6 +54,6 @@ return `<div class="r10-mixer-reference">
 <section class="r10-master-returns"><header>FX RETURNS</header>${masterReturns}</section>
 <section class="r10-master-output"><div class="r10-master-meter"><div class="r10-meter tall"><span>12</span><span>8</span><span>4</span><span>0</span><span>-6</span><span>-12</span><span>-20</span><span>-32</span><span>-48</span></div><b>LEVEL<br>PEAK</b></div><div class="r10-master-fader"><input type="range" min="-60" max="12" value="0" aria-label="Master level" data-param="master-level"></div><div class="r10-control-room"><strong>CONTROL<br>ROOM OUT</strong><button type="button">Master</button>${knob("LEVEL","black",50,"control-room-level")}<div class="r10-delay"><span>DELAY<br>COMP</span><button type="button" class="is-on" data-toggle="delay-comp" aria-pressed="true">ON</button><small>0 TOTAL<br>DELAY</small></div></div></section>
 <footer class="r10-master-footer"><button type="button" data-action="sequencer">SEQ</button><button type="button" data-action="rack">RACK</button><button type="button" data-action="mute-all">MUTE<br>ALL OFF</button><button type="button" data-action="solo-all">SOLO<br>ALL OFF</button><button type="button" data-toggle="dim" aria-pressed="false">DIM<br>-20dB</button></footer>
-</section></div></div>`;
+</section></div><div class="r10-mixer-status" role="status" aria-live="polite">1 canal · Reason Mixer</div></div>`;
 }
 export {renderMixer};
