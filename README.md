@@ -45,3 +45,46 @@ Servir la raíz del repositorio mediante un servidor HTTP estático y abrir `/`.
 - Carga y ejecución de dispositivos/patches.
 - Persistencia de proyectos.
 - Certificación visual pixel-perfect de Reason 10.
+
+## Main Mixer — especificación de Reason 10.3
+
+Fuente primaria: *Reason 10.3 Operation Manual*, capítulo “The Main Mixer”, páginas impresas 427–454.
+
+### Arquitectura documentada
+- La Master Section es única, fija a la derecha y siempre visible; recibe la suma estéreo de los canales (p. 427).
+- Los Channel Strips son individuales. Se crean al crear dispositivos Mix Channel o Audio Track; no son duplicados visuales sin identidad de dispositivo/pista (p. 431).
+- Las tiras regulares se desplazan horizontalmente; la Master Section permanece fija. La navegación vertical permite acceder a secciones (p. 428).
+- Las secciones de canal, de arriba abajo, son Input, Dynamics, EQ, Inserts, FX Sends y Fader. Pueden mostrarse/ocultarse globalmente sin desactivar su funcionamiento (p. 429).
+
+### Funciones por canal
+- Input: Gain ±18 dB e inversión de fase.
+- Signal Path: orden de Inserts, Dynamics y EQ con botones Insert Pre y Dyn Post EQ; filtros pueden alimentar Dynamics Sidechain (p. 435).
+- Dynamics: Compressor/Limiter y Gate/Expander, controles independientes, umbrales, ratios, tiempos, modos y medidores de reducción (pp. 436–438).
+- EQ: LPF/HPF activables; HF shelving, HMF/LMF paramétricos y LF shelving; E mode, filtros a sidechain y modos Bell (pp. 439–442).
+- Inserts: bypass, cuatro rotaries y cuatro botones asignables, patch browser y acceso Edit Inserts (p. 443).
+- FX Sends: ocho envíos por canal, cada uno con On, Level y PRE (p. 444).
+- Fader: Pan, Width (solo estéreo), Mute, Solo, fader, medidor y selector de Output Bus (p. 445).
+- Channel Header: Edit Focus, color, nombre y accesos RACK/SEQ (p. 447).
+
+### Master Section
+- Master Compressor con On, medidor de reducción, Threshold, Ratio, Attack, Release, Make-Up y Key/Sidechain (p. 449).
+- Ocho FX Sends maestros con nivel, medidor, nombre y Edit (p. 450).
+- Master Inserts con bypass, cuatro rotaries, cuatro botones, patch browser y Edit; opción Inserts Pre Compressor (p. 451).
+- Ocho FX Returns con Level, Pan, Meter, Edit, Mute y nombre (p. 452).
+- Master Fader y medidor; Control Room separado del Master Out, selector de bus monitorizado, nivel independiente, Delay Comp y acciones Mute All Off, Solo All Off y Dim -20 dB (pp. 453–454).
+
+### Gestión de canales
+Selección múltiple, mover, copiar, duplicar, renombrar, colorear, copiar/pegar ajustes y borrar con confirmación están descritos en pp. 431–434. Las funciones deben afectar al estado real del canal, no solo a su apariencia.
+
+### Regla de fidelidad visual
+La captura aportada por el usuario es la referencia de arte para la vista inicial: un canal visible, FX Sends y Master a la derecha; controles compactos, panel gris, encabezados negros, knobs codificados por color, LED, medidores y faders. El manual determina la semántica y el comportamiento. Las secciones Input y Dynamics podrán permanecer plegadas en esta vista, conforme al sistema de secciones plegables documentado en p. 429.
+
+### Estado y secuencia de implementación
+1. Corregir la shell y fijar la geometría de referencia; un canal inicial, creación dinámica de canales y Master fija.
+2. Implementar estado real por canal: nombre, color, selección, mute/solo, pan, width, level, EQ, filtros, inserts y envíos.
+3. Implementar secciones plegables y Signal Path; después Dynamics y Input.
+4. Implementar FX Send/Return globales, Master Compressor, Master Inserts, Master Fader y Control Room.
+5. Añadir gestión de canales, automatización y routing; integrar DSP/audio solo cuando exista motor de audio.
+6. QA visual lado a lado y pruebas funcionales en iPhone antes de aprobar.
+
+No se debe declarar que los controles procesan audio hasta conectar un motor DSP real. La UI actual sigue siendo una reconstrucción inicial.
