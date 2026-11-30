@@ -46,7 +46,6 @@ function renderChannel(channelConfig, index) {
   const channelId = index;
   const key = (sectionName, control) => param(sectionName,control,channelId);
   const input = channelConfig.sections.input;
-  const signalPath = channelConfig.sections.signalPath;
   const dynamics = channelConfig.sections.dynamics;
   const eq = channelConfig.sections.eq;
   const inserts = channelConfig.sections.inserts;
@@ -55,9 +54,10 @@ function renderChannel(channelConfig, index) {
     <div class="r10-input-grid">
       ${knob("GAIN","orange",0,key("input","gain"),{min:-18,max:18})}
       <div class="r10-input-toggles">${toggle("INV",key("input","phase"))}</div>
+      <div class="r10-subsection-label">SIGNAL PATH</div>
+      <div class="r10-signal-path-controls">${toggle("INSERT PRE",key("input","insert-pre"))}${toggle("DYN POST EQ",key("input","dyn-post-eq"))}</div>
       ${toggle("FILTERS TO DYN S/C",key("input","filters-sidechain"))}
     </div>`;
-  const signalPathBody = `<div class="r10-signal-path-controls">${toggle("INSERT PRE",key("signalPath","insert-pre"))}${toggle("DYN POST EQ",key("signalPath","dyn-post-eq"))}</div>`;
   const comp = dynamics.modules.find(module => module.id === "compressorLimiter");
   const gate = dynamics.modules.find(module => module.id === "gateExpander");
   const dynamicsBody = `
@@ -122,7 +122,6 @@ function renderChannel(channelConfig, index) {
   return `
     <section class="r10-channel-strip" data-channel-id="channel-${index}" aria-label="Channel ${index}">
       ${section("input",input.title,inputBody,input.visibleByDefault)}
-      ${section("signalPath",signalPath.title,signalPathBody,signalPath.visibleByDefault)}
       ${section("dynamics",dynamics.title,dynamicsBody,dynamics.visibleByDefault)}
       ${section("eq",eq.title,filterBody,eq.visibleByDefault)}
       ${section("inserts",inserts.title,insertBody,inserts.visibleByDefault)}
