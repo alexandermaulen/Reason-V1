@@ -79,6 +79,31 @@ function bindMixerControls() {
       if (feedback()) feedback().textContent = `${channel?.querySelector("strong")?.textContent ?? "Mixer"} · ${toggle} ${active ? "ON" : "OFF"}`;
     }
     const action = button.dataset.action;
+    if (action === "add-channel") {
+      const list = mixer.querySelector(".r10-channel-list");
+      if (list) {
+        const next = list.querySelectorAll(".r10-channel-strip").length + 1;
+        const template = list.querySelector(".r10-channel-strip");
+        if (template) {
+          const clone = template.cloneNode(true);
+          clone.setAttribute("aria-label", `Canal Channel ${next}`);
+          const title = clone.querySelector(".r10-channel-name");
+          if (title) title.textContent = `Channel ${next}`;
+          clone.querySelectorAll("[data-param]").forEach((control) => {
+            const key = control.dataset.param;
+            control.dataset.param = key.startsWith("level-") ? `level-${next}` : key;
+            if (control.type === "range") control.value = control.dataset.param.startsWith("level-") ? "0" : control.value;
+          });
+          clone.querySelectorAll("[data-toggle]").forEach((control) => {
+            control.setAttribute("aria-pressed", "false");
+            control.classList.remove("is-on");
+          });
+          list.appendChild(clone);
+          const status = mixer.querySelector(".r10-mixer-status");
+          if (status) status.textContent = `${next} canales · Reason 10 Mixer`;
+        }
+      }
+    }
     if (action === "mute-all") mixer.querySelectorAll('[data-toggle="mute"]').forEach((item) => { item.setAttribute("aria-pressed","false"); item.closest(".reason-channel")?.classList.remove("is-muted"); });
     if (action === "solo-all") mixer.querySelectorAll('[data-toggle="solo"]').forEach((item) => { item.setAttribute("aria-pressed","false"); item.closest(".reason-channel")?.classList.remove("is-solo"); });
     if (action === "browse-insert" && feedback()) feedback().textContent = "Insert FX: el navegador de patches se conectará en la fase de dispositivos.";
