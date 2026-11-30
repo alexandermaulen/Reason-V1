@@ -135,15 +135,6 @@ function bindMixerControls() {
       if (toggle === "delay-comp") button.textContent = active ? "ON" : "OFF";
     }
     const action = button.dataset.action;
-    if (action === "toggle-master-sends") {
-      const panel = button.closest(".r10-master-sends");
-      const expanded = panel?.classList.toggle("is-expanded");
-      panel?.classList.toggle("is-collapsed", !expanded);
-      button.setAttribute("aria-expanded",String(Boolean(expanded)));
-      const disclosure = button.querySelector(".r10-master-disclosure");
-      if (disclosure) disclosure.textContent = expanded ? "−" : "＋";
-      status(expanded ? "FX Sends Master · desplegado" : "FX Sends Master · compacto");
-    }
     if (action === "add-channel") createChannel();
     if (action === "duplicate-channel" && channel) createChannel(channel);
     if (action === "delete-channel" && channel) {
@@ -182,12 +173,6 @@ function bindMixerControls() {
       status("Master Meter · " + next);
     }
     if (action === "rack" || action === "sequencer") document.querySelector('[data-view="' + action + '"]')?.click();
-  });
-  mixer.addEventListener("keydown", event => {
-    const header = event.target.closest('[data-action="toggle-master-sends"]');
-    if (header && (event.key === "Enter" || event.key === " ")) {
-      event.preventDefault();header.click();
-    }
   });
   mixer.addEventListener("dblclick", event => {
     const summary = event.target.closest(".r10-section > summary,.r10-master-empty-input > .r10-section-heading");
