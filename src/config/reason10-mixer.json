@@ -1,0 +1,947 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": "1.0.0",
+  "id": "reason10-main-mixer",
+  "name": "Reason 10.3 Main Mixer",
+  "purpose": "Configuración estructural y visual para reconstruir el Main Mixer de Reason 10 en Reason V1.",
+  "source": {
+    "manual": "Reason 10.3 Operation Manual",
+    "chapter": "The Main Mixer",
+    "printedPages": {
+      "overview": [
+        423,
+        434
+      ],
+      "channelStrip": [
+        435,
+        447
+      ],
+      "masterSection": [
+        448,
+        454
+      ]
+    },
+    "sendFxPages": [
+      459,
+      464
+    ],
+    "notes": [
+      "Los parámetros y la organización de secciones proceden del manual.",
+      "Los valores de frecuencia no especificados por el manual se dejan sin rango numérico.",
+      "Las proporciones 44.1/55.9 y la escala de referencia 281x782 son decisiones de implementación basadas en la referencia visual del usuario, no medidas oficiales del manual."
+    ]
+  },
+  "layout": {
+    "referenceViewport": {
+      "width": 281,
+      "height": 782,
+      "unit": "px"
+    },
+    "master": {
+      "position": "right",
+      "fixed": true,
+      "alwaysVisible": true,
+      "widthPercent": 55.9
+    },
+    "channels": {
+      "widthPercent": 44.1,
+      "initialCount": 1,
+      "allowAdd": true,
+      "allowDelete": true,
+      "minimumCount": 1,
+      "scroll": "horizontal",
+      "headerAlwaysVisible": true
+    },
+    "verticalNavigation": {
+      "enabled": true,
+      "scrollableSections": true,
+      "channelHeaderPinned": true
+    },
+    "sectionHeaders": {
+      "alwaysVisible": true,
+      "doubleClickTogglesSection": true,
+      "globalVisibilityControls": true,
+      "hidingPreservesFunctionality": true
+    },
+    "channelSectionOrder": [
+      "input",
+      "dynamics",
+      "eq",
+      "inserts",
+      "fxSends",
+      "fader"
+    ],
+    "masterSectionOrder": [
+      "masterCompressor",
+      "fxSends",
+      "masterInserts",
+      "fxReturns",
+      "masterFader",
+      "controlRoom",
+      "header"
+    ]
+  },
+  "artwork": {
+    "style": "Reason 10 hardware-inspired compact mixer",
+    "font": {
+      "family": [
+        "Arial",
+        "Helvetica",
+        "sans-serif"
+      ],
+      "sectionHeaderWeight": 700
+    },
+    "surface": {
+      "base": "#c8c9c8",
+      "panel": "#c5c7c6",
+      "divider": "#242828",
+      "sectionHeader": "#111314",
+      "sectionText": "#e7e9e8"
+    },
+    "knobs": {
+      "shape": "circle",
+      "border": "1px solid #555b59",
+      "highlight": "radial-gradient(circle at 32% 25%, rgba(255,255,255,.55), transparent 42%)",
+      "pointer": {
+        "color": "#222222",
+        "position": "top"
+      },
+      "colors": {
+        "orange": [
+          "#ffd18c",
+          "#f58a2e",
+          "#c85b17"
+        ],
+        "red": [
+          "#ffc0b8",
+          "#ed5c53",
+          "#b52e2a"
+        ],
+        "green": [
+          "#b4f39d",
+          "#54c65a",
+          "#23833b"
+        ],
+        "blue": [
+          "#b8d8ff",
+          "#438edb",
+          "#205da7"
+        ],
+        "charcoal": [
+          "#bfc4c1",
+          "#555d5a",
+          "#242927"
+        ],
+        "black": [
+          "#858a89",
+          "#242827",
+          "#080909"
+        ]
+      }
+    },
+    "buttons": {
+      "shape": "square",
+      "border": "1px solid #626666",
+      "background": "linear-gradient(#f5f5f4,#b8bbba)",
+      "active": {
+        "background": "#67d47c"
+      },
+      "bypass": {
+        "background": "linear-gradient(#fafafa,#b8bbba)"
+      }
+    },
+    "meters": {
+      "background": "#141b1b",
+      "positive": "#55d8a0",
+      "warning": "#e6b34d",
+      "font": "monospace"
+    },
+    "faders": {
+      "track": "#202323",
+      "thumb": "#f5f6f5",
+      "orientation": "vertical"
+    }
+  },
+  "channel": {
+    "defaultName": "Audio 1",
+    "sections": {
+      "input": {
+        "title": "INPUT",
+        "visibleByDefault": false,
+        "controls": [
+          {
+            "id": "gain",
+            "label": "GAIN",
+            "type": "knob",
+            "unit": "dB",
+            "range": {
+              "min": -18,
+              "max": 18
+            },
+            "default": 0
+          },
+          {
+            "id": "invertPhase",
+            "label": "INV",
+            "type": "toggle",
+            "default": false
+          },
+          {
+            "id": "insertPre",
+            "label": "INSERT PRE",
+            "type": "toggle",
+            "default": false
+          },
+          {
+            "id": "dynamicsPostEq",
+            "label": "DYN POST EQ",
+            "type": "toggle",
+            "default": false
+          },
+          {
+            "id": "filtersToDynamicsSidechain",
+            "label": "FILTERS TO DYN S/C",
+            "type": "toggle",
+            "default": false
+          }
+        ]
+      },
+      "dynamics": {
+        "title": "DYNAMICS",
+        "visibleByDefault": false,
+        "modules": [
+          {
+            "id": "compressorLimiter",
+            "title": "COMPRESSOR / LIMITER",
+            "controls": [
+              {
+                "id": "on",
+                "label": "ON",
+                "type": "toggle",
+                "default": false
+              },
+              {
+                "id": "ratio",
+                "label": "RATIO",
+                "type": "knob",
+                "range": {
+                  "min": "1:1",
+                  "max": "Infinity:1"
+                }
+              },
+              {
+                "id": "peak",
+                "label": "PEAK",
+                "type": "toggle",
+                "default": false
+              },
+              {
+                "id": "threshold",
+                "label": "THRES",
+                "type": "knob",
+                "unit": "dB",
+                "range": {
+                  "min": -52,
+                  "max": 0
+                }
+              },
+              {
+                "id": "release",
+                "label": "REL",
+                "type": "knob",
+                "unit": "ms",
+                "range": {
+                  "min": 100,
+                  "max": 1000
+                }
+              },
+              {
+                "id": "fast",
+                "label": "FAST",
+                "type": "toggle",
+                "default": false,
+                "behavior": "Attack fixed at 3ms for 20dB gain reduction"
+              },
+              {
+                "id": "meter",
+                "label": "GAIN REDUCTION",
+                "type": "meter",
+                "unit": "dB"
+              }
+            ]
+          },
+          {
+            "id": "gateExpander",
+            "title": "GATE / EXPANDER",
+            "controls": [
+              {
+                "id": "on",
+                "label": "ON",
+                "type": "toggle",
+                "default": false
+              },
+              {
+                "id": "range",
+                "label": "RANGE",
+                "type": "knob",
+                "unit": "dB",
+                "range": {
+                  "min": -40,
+                  "max": 0
+                }
+              },
+              {
+                "id": "expander",
+                "label": "EXP",
+                "type": "toggle",
+                "default": false
+              },
+              {
+                "id": "threshold",
+                "label": "THRES",
+                "type": "knob",
+                "unit": "dB",
+                "range": {
+                  "min": -52,
+                  "max": 0
+                }
+              },
+              {
+                "id": "release",
+                "label": "REL",
+                "type": "knob",
+                "unit": "ms",
+                "range": {
+                  "min": 100,
+                  "max": 1000
+                }
+              },
+              {
+                "id": "fast",
+                "label": "FAST",
+                "type": "toggle",
+                "default": false,
+                "behavior": "Attack 100 microseconds per 40dB when enabled; normal 1.5ms per 40dB"
+              },
+              {
+                "id": "hold",
+                "label": "HOLD",
+                "type": "knob",
+                "unit": "ms",
+                "range": {
+                  "min": 0,
+                  "max": 4000
+                }
+              },
+              {
+                "id": "meter",
+                "label": "GAIN REDUCTION",
+                "type": "meter",
+                "unit": "dB"
+              }
+            ]
+          }
+        ]
+      },
+      "eq": {
+        "title": "EQ",
+        "visibleByDefault": true,
+        "filters": [
+          {
+            "id": "lpf",
+            "label": "LPF",
+            "type": "filter",
+            "enabled": false,
+            "frequencyUnit": "kHz"
+          },
+          {
+            "id": "hpf",
+            "label": "HPF",
+            "type": "filter",
+            "enabled": false,
+            "frequencyUnit": "Hz"
+          }
+        ],
+        "filtersToDynamicsSidechain": {
+          "id": "filtersToDynamicsSidechain",
+          "label": "FILTERS TO DYN S/C",
+          "type": "toggle",
+          "default": false
+        },
+        "bands": [
+          {
+            "id": "hf",
+            "label": "HF",
+            "color": "red",
+            "controls": [
+              "gain",
+              "frequency",
+              "mode"
+            ],
+            "mode": {
+              "id": "mode",
+              "options": [
+                "shelf",
+                "bell"
+              ],
+              "default": "bell"
+            }
+          },
+          {
+            "id": "hmf",
+            "label": "HMF",
+            "color": "green",
+            "controls": [
+              "gain",
+              "frequency",
+              "q"
+            ],
+            "type": "parametric"
+          },
+          {
+            "id": "lmf",
+            "label": "LMF",
+            "color": "blue",
+            "controls": [
+              "gain",
+              "frequency",
+              "q"
+            ],
+            "type": "parametric"
+          },
+          {
+            "id": "lf",
+            "label": "LF",
+            "color": "charcoal",
+            "controls": [
+              "gain",
+              "frequency",
+              "mode"
+            ],
+            "mode": {
+              "id": "mode",
+              "options": [
+                "shelf",
+                "bell"
+              ],
+              "default": "bell"
+            }
+          }
+        ],
+        "notes": [
+          "El manual especifica cuatro bandas: HF, HMF, LMF y LF.",
+          "HMF y LMF disponen de Q; HF y LF permiten Bell/Shelf.",
+          "No se asignan límites de frecuencia que no estén especificados en la documentación consultada."
+        ]
+      },
+      "inserts": {
+        "title": "INSERTS",
+        "visibleByDefault": true,
+        "controls": [
+          {
+            "id": "bypass",
+            "label": "BYPASS",
+            "type": "toggle",
+            "default": false
+          },
+          {
+            "id": "rotaries",
+            "label": "ROTARY 1-4",
+            "type": "assignableKnobs",
+            "count": 4
+          },
+          {
+            "id": "buttons",
+            "label": "BUTTON 1-4",
+            "type": "assignableButtons",
+            "count": 4
+          },
+          {
+            "id": "patchBrowser",
+            "label": "PATCH BROWSER",
+            "type": "patchBrowser"
+          },
+          {
+            "id": "edit",
+            "label": "EDIT INSERTS",
+            "type": "action"
+          }
+        ]
+      },
+      "fxSends": {
+        "title": "FX SENDS",
+        "visibleByDefault": false,
+        "count": 8,
+        "controls": [
+          {
+            "id": "on",
+            "label": "ON",
+            "type": "toggle",
+            "perSend": true
+          },
+          {
+            "id": "level",
+            "label": "LEVEL",
+            "type": "knob",
+            "perSend": true
+          },
+          {
+            "id": "pre",
+            "label": "PRE",
+            "type": "toggle",
+            "perSend": true,
+            "default": false
+          }
+        ],
+        "defaultTap": "postFader",
+        "preBehavior": "When PRE is enabled, the send is taken pre-fader and is independent of channel fader level."
+      },
+      "fader": {
+        "title": "FADER",
+        "visibleByDefault": true,
+        "controls": [
+          {
+            "id": "pan",
+            "label": "PAN L/R",
+            "type": "knob",
+            "default": 0
+          },
+          {
+            "id": "width",
+            "label": "WIDTH",
+            "type": "knob",
+            "default": 127,
+            "availability": "stereoChannelsOnly"
+          },
+          {
+            "id": "mute",
+            "label": "MUTE",
+            "type": "toggle",
+            "default": false
+          },
+          {
+            "id": "solo",
+            "label": "SOLO",
+            "type": "toggle",
+            "default": false
+          },
+          {
+            "id": "level",
+            "label": "CHANNEL FADER",
+            "type": "fader",
+            "unit": "dB"
+          },
+          {
+            "id": "meter",
+            "label": "CHANNEL METER",
+            "type": "stereoLevelMeter"
+          },
+          {
+            "id": "outputBus",
+            "label": "OUTPUT BUS SELECTOR",
+            "type": "selector",
+            "default": "Master"
+          }
+        ]
+      },
+      "header": {
+        "title": "CHANNEL HEADER",
+        "alwaysVisible": true,
+        "controls": [
+          {
+            "id": "editFocus",
+            "label": "EDIT FOCUS",
+            "type": "indicator"
+          },
+          {
+            "id": "remoteBase",
+            "label": "REMOTE BASE",
+            "type": "indicator"
+          },
+          {
+            "id": "rack",
+            "label": "RACK",
+            "type": "navigation"
+          },
+          {
+            "id": "sequencer",
+            "label": "SEQ",
+            "type": "navigation"
+          },
+          {
+            "id": "name",
+            "label": "CHANNEL NAME",
+            "type": "editableLabel"
+          }
+        ]
+      }
+    }
+  },
+  "master": {
+    "alwaysVisible": true,
+    "sections": {
+      "masterCompressor": {
+        "title": "MASTER COMPRESSOR",
+        "visibleByDefault": true,
+        "controls": [
+          {
+            "id": "on",
+            "label": "ON",
+            "type": "toggle",
+            "default": false
+          },
+          {
+            "id": "meter",
+            "label": "GAIN REDUCTION",
+            "type": "meter",
+            "unit": "dB",
+            "range": {
+              "min": 0,
+              "max": 20
+            }
+          },
+          {
+            "id": "threshold",
+            "label": "THRESHOLD",
+            "type": "knob",
+            "unit": "dB",
+            "range": {
+              "min": -30,
+              "max": 0
+            }
+          },
+          {
+            "id": "ratio",
+            "label": "RATIO",
+            "type": "selector",
+            "options": [
+              "2:1",
+              "4:1",
+              "10:1"
+            ]
+          },
+          {
+            "id": "attack",
+            "label": "ATTACK",
+            "type": "selector",
+            "unit": "ms",
+            "options": [
+              0.1,
+              0.3,
+              1,
+              3,
+              10,
+              30
+            ]
+          },
+          {
+            "id": "release",
+            "label": "RELEASE",
+            "type": "selector",
+            "unit": "s",
+            "options": [
+              0.1,
+              0.3,
+              0.6,
+              1.2,
+              "Auto"
+            ]
+          },
+          {
+            "id": "makeUp",
+            "label": "MAKE-UP",
+            "type": "knob",
+            "unit": "dB",
+            "range": {
+              "min": -5,
+              "max": 15
+            }
+          },
+          {
+            "id": "key",
+            "label": "KEY",
+            "type": "toggle",
+            "default": false,
+            "behavior": "External sidechain key/monitor selection"
+          }
+        ],
+        "signalPath": [
+          "beforeMasterInserts",
+          "afterMasterInserts"
+        ]
+      },
+      "fxSends": {
+        "title": "FX SEND",
+        "visibleByDefault": true,
+        "count": 8,
+        "controls": [
+          {
+            "id": "level",
+            "label": "LEVEL",
+            "type": "faderOrKnob",
+            "perSend": true,
+            "default": "0dB"
+          },
+          {
+            "id": "meter",
+            "label": "METER",
+            "type": "levelMeter",
+            "perSend": true
+          },
+          {
+            "id": "edit",
+            "label": "EDIT",
+            "type": "action",
+            "perSend": true
+          },
+          {
+            "id": "name",
+            "label": "NAME LABEL",
+            "type": "editableLabel",
+            "perSend": true
+          }
+        ]
+      },
+      "masterInserts": {
+        "title": "MASTER INSERTS",
+        "visibleByDefault": true,
+        "controls": [
+          {
+            "id": "bypass",
+            "label": "BYPASS",
+            "type": "toggle",
+            "default": false
+          },
+          {
+            "id": "rotaries",
+            "label": "ROTARY 1-4",
+            "type": "assignableKnobs",
+            "count": 4
+          },
+          {
+            "id": "buttons",
+            "label": "BUTTON 1-4",
+            "type": "assignableButtons",
+            "count": 4
+          },
+          {
+            "id": "patchBrowser",
+            "label": "PATCH BROWSER",
+            "type": "patchBrowser"
+          },
+          {
+            "id": "edit",
+            "label": "EDIT INSERTS",
+            "type": "action"
+          },
+          {
+            "id": "insertsPreCompressor",
+            "label": "INSERTS PRE COMPRESSOR",
+            "type": "toggle",
+            "default": false
+          }
+        ]
+      },
+      "fxReturns": {
+        "title": "FX RETURNS",
+        "visibleByDefault": true,
+        "count": 8,
+        "controls": [
+          {
+            "id": "level",
+            "label": "LEVEL",
+            "type": "faderOrKnob",
+            "perReturn": true
+          },
+          {
+            "id": "pan",
+            "label": "PAN",
+            "type": "knob",
+            "perReturn": true
+          },
+          {
+            "id": "meter",
+            "label": "METER",
+            "type": "levelMeter",
+            "perReturn": true
+          },
+          {
+            "id": "edit",
+            "label": "EDIT",
+            "type": "action",
+            "perReturn": true
+          },
+          {
+            "id": "mute",
+            "label": "MUTE",
+            "type": "toggle",
+            "perReturn": true,
+            "default": false
+          },
+          {
+            "id": "name",
+            "label": "NAME LABEL",
+            "type": "editableLabel",
+            "perReturn": true
+          }
+        ]
+      },
+      "masterFader": {
+        "title": "MASTER FADER",
+        "visibleByDefault": true,
+        "controls": [
+          {
+            "id": "level",
+            "label": "MASTER FADER",
+            "type": "fader",
+            "default": "0dB"
+          },
+          {
+            "id": "meter",
+            "label": "MASTER METER",
+            "type": "levelMeter"
+          },
+          {
+            "id": "meterMode",
+            "label": "MODE",
+            "type": "selector",
+            "options": [
+              "VU",
+              "Peak",
+              "PPM"
+            ]
+          },
+          {
+            "id": "reset",
+            "label": "RESET",
+            "type": "action"
+          },
+          {
+            "id": "spectrumAnalyzer",
+            "label": "SPECTRUM EQ WINDOW",
+            "type": "action"
+          }
+        ]
+      },
+      "controlRoom": {
+        "title": "CONTROL ROOM OUT",
+        "visibleByDefault": true,
+        "controls": [
+          {
+            "id": "monitorSource",
+            "label": "MONITOR SOURCE",
+            "type": "selector",
+            "options": [
+              "Master",
+              "FX Send 1",
+              "FX Send 2",
+              "FX Send 3",
+              "FX Send 4",
+              "FX Send 5",
+              "FX Send 6",
+              "FX Send 7",
+              "FX Send 8",
+              "FX Return 1",
+              "FX Return 2",
+              "FX Return 3",
+              "FX Return 4",
+              "FX Return 5",
+              "FX Return 6",
+              "FX Return 7",
+              "FX Return 8"
+            ],
+            "singleSelection": true
+          },
+          {
+            "id": "level",
+            "label": "CONTROL ROOM OUT LEVEL",
+            "type": "knob"
+          },
+          {
+            "id": "delayComp",
+            "label": "DELAY COMP",
+            "type": "toggle",
+            "default": true
+          },
+          {
+            "id": "totalDelay",
+            "label": "TOTAL DELAY",
+            "type": "readout",
+            "unit": "ms"
+          }
+        ]
+      },
+      "header": {
+        "title": "MASTER SECTION HEADER",
+        "alwaysVisible": true,
+        "controls": [
+          {
+            "id": "rack",
+            "label": "RACK",
+            "type": "navigation"
+          },
+          {
+            "id": "sequencer",
+            "label": "SEQ",
+            "type": "navigation"
+          },
+          {
+            "id": "muteAllOff",
+            "label": "MUTE ALL OFF",
+            "type": "action"
+          },
+          {
+            "id": "soloAllOff",
+            "label": "SOLO ALL OFF",
+            "type": "action"
+          },
+          {
+            "id": "dim",
+            "label": "DIM -20dB",
+            "type": "toggle",
+            "default": false,
+            "attenuationDb": -20
+          }
+        ]
+      }
+    }
+  },
+  "behavior": {
+    "channelCreation": {
+      "initialChannels": 1,
+      "addCreatesNextChannel": true,
+      "minimumChannels": 1,
+      "preserveChannelSettingsOnDuplicate": true
+    },
+    "channelSelection": {
+      "supportsMultiSelect": true,
+      "editFocusFollowsLastSelected": true
+    },
+    "soloMute": {
+      "soloMultipleChannels": true,
+      "soloOverridesMuteOnSoloedChannels": true
+    },
+    "sectionVisibility": {
+      "globalAcrossChannelsAndMaster": true,
+      "hiddenSectionsRemainActive": true,
+      "masterInputSection": "blankPanel",
+      "eqVisibilityControlsMasterFxSends": true,
+      "fxSendsVisibilityControlsMasterFxReturns": true
+    },
+    "navigation": {
+      "rack": "openAssociatedRackDevice",
+      "sequencer": "openAssociatedSequencerTrack"
+    },
+    "sendFx": {
+      "simultaneousSendEffectsMaximum": 8,
+      "masterSendAndReturnPairs": 8
+    }
+  },
+  "implementation": {
+    "configFile": "src/config/reason10-mixer.json",
+    "renderer": "src/ui/mixer.js",
+    "stylesheet": "src/styles/mixer-reference.css",
+    "integrationMode": "load-json-config-before-render",
+    "scope": "visual structure, control definitions, default state and UI behavior; does not implement Reason DSP/audio engine or actual rack device patch loading"
+  }
+}
