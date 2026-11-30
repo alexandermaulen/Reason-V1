@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17191b">
+  <meta name="description" content="Reason V1 — entorno modular de producción musical.">
+  <title>Reason V1</title>
+  <link rel="stylesheet" href="./src/styles/base.css">
+  <link rel="stylesheet" href="./src/styles/layout.css">
+  <link rel="stylesheet" href="./src/styles/devices.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">R</span><span>REASON <b>V1</b></span></div>
+      <nav class="workspace-nav" aria-label="Vistas">
+        <button class="nav-button is-active" data-view="all">All</button>
+        <button class="nav-button" data-view="rack">Rack</button>
+        <button class="nav-button" data-view="mixer">Mixer</button>
+        <button class="nav-button" data-view="sequencer">Sequencer</button>
+      </nav>
+      <div class="topbar-status"><span class="status-dot"></span><span>SESSION READY</span></div>
+    </header>
+    <main id="workspace" class="workspace" aria-label="Área de trabajo de Reason">
+      <aside id="browser-panel" class="panel browser-panel" aria-label="Browser"></aside>
+      <section id="rack-panel" class="panel rack-panel" aria-label="Rack"></section>
+      <section id="mixer-panel" class="panel mixer-panel" aria-label="Main Mixer"></section>
+      <section id="sequencer-panel" class="panel sequencer-panel" aria-label="Sequencer"></section>
+    </main>
+    <footer id="transport-panel" class="transport-panel" aria-label="Transport"></footer>
+  </div>
+  <script type="module" src="./src/core/app.js"></script>
+</body>
+</html>
