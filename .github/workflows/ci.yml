@@ -32,5 +32,8 @@ jobs:
       - name: Validate JavaScript syntax
         run: npm run check
 
+      - name: Run audio input lifecycle tests
+        run: npm run test:audio
+
       - name: Verify application entry point
         run: test -s index.html
