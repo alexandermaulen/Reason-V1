@@ -88,3 +88,25 @@ La captura aportada por el usuario es la referencia de arte para la vista inicia
 6. QA visual lado a lado y pruebas funcionales en iPhone antes de aprobar.
 
 No se debe declarar que los controles procesan audio hasta conectar un motor DSP real. La UI actual sigue siendo una reconstrucción inicial.
+
+
+## Reason 10.3 Main Mixer — manual fidelity pass
+
+Fuente primaria: **Reason 10.3 Operation Manual**, capítulo 17, páginas impresas 423–454 (con referencia complementaria a Send FX, páginas 459–464).
+
+### Estructura preservada
+- Master Section fija a la derecha; canales regulares desplazables horizontalmente.
+- Canal: Input, Dynamics, EQ, Inserts, FX Sends y Fader; encabezados disponibles y secciones plegables para no eliminar funciones.
+- EQ de cuatro bandas: HF/LF con selección Bell/Shelf y HMF/LMF paramétricas con Q; LPF, HPF y filtros sidechain.
+- Input Gain, Invert Phase y Signal Path (Insert Pre / Dyn Post EQ / Filters to Dyn S/C).
+- Dynamics: Compressor/Limiter y Gate/Expander con controles separados.
+- Inserts por canal y Master Inserts, con bypass y controles asignables.
+- Ocho Master FX Sends y ocho FX Returns; retornos con Level, Pan, Meter, Edit y Mute en la especificación.
+- Master Compressor, Master Fader, Meter, Control Room Out, Delay Compensation y Master Header (SEQ/RACK, Mute/Solo All Off, DIM -20 dB).
+- Navegación de canal a Rack/Sequencer.
+
+### Implementación visual
+La distribución CSS se ajustó para una columna Master fija y strips horizontales compactas. Los paneles Input/Dynamics y FX Sends por canal se conservan plegables; no se eliminan para ganar espacio. Se ajustaron gradientes y relieve de knobs, botones, cabeceras y medidores a las ilustraciones del manual. El arte de las ilustraciones del PDF se usó como referencia de diseño; los controles siguen siendo elementos HTML interactivos y no una captura estática superpuesta.
+
+### Estado técnico
+Esta fase es reconstrucción de interfaz y estado visual. No declara procesamiento DSP, routing de audio, dispositivos FX cargables ni medidores de señal reales. La equivalencia pixel-perfect con la referencia del usuario requiere validación en el navegador móvil.
