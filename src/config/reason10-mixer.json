@@ -28,7 +28,7 @@
     "notes": [
       "Los parámetros y la organización de secciones proceden del manual.",
       "Los valores de frecuencia no especificados por el manual se dejan sin rango numérico.",
-      "Las proporciones 44.1/55.9 y la escala de referencia 281x782 son decisiones de implementación basadas en la referencia visual del usuario, no medidas oficiales del manual."
+      "La distribución 61/39 es una decisión de implementación para esta referencia visual; no es una medida oficial del manual."
     ]
   },
   "layout": {
@@ -65,6 +65,7 @@
     },
     "channelSectionOrder": [
       "input",
+      "signalPath",
       "dynamics",
       "eq",
       "inserts",
@@ -183,18 +184,6 @@
           {
             "id": "invertPhase",
             "label": "INV",
-            "type": "toggle",
-            "default": false
-          },
-          {
-            "id": "insertPre",
-            "label": "INSERT PRE",
-            "type": "toggle",
-            "default": false
-          },
-          {
-            "id": "dynamicsPostEq",
-            "label": "DYN POST EQ",
             "type": "toggle",
             "default": false
           },
@@ -574,6 +563,25 @@
             "type": "editableLabel"
           }
         ]
+      },
+      "signalPath": {
+        "title": "SIGNAL PATH",
+        "visibleByDefault": false,
+        "controls": [
+          {
+            "id": "insertPre",
+            "label": "INSERT PRE",
+            "type": "toggle",
+            "default": false
+          },
+          {
+            "id": "dynamicsPostEq",
+            "label": "DYN POST EQ",
+            "type": "toggle",
+            "default": false
+          }
+        ],
+        "notes": "El orden se determina por la combinación de ambos botones, según el manual Reason 10.3."
       }
     }
   },
@@ -924,7 +932,6 @@
     "sectionVisibility": {
       "globalAcrossChannelsAndMaster": true,
       "hiddenSectionsRemainActive": true,
-      "masterInputSection": "blankPanel",
       "eqVisibilityControlsMasterFxSends": true,
       "fxSendsVisibilityControlsMasterFxReturns": true
     },
