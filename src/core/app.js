@@ -127,6 +127,7 @@ function bindMixerControls() {
         }
       }
       if (toggle.includes("lpf-on") || toggle.includes("hpf-on")) button.textContent = active ? "ON" : "OFF";
+      if (toggle.endsWith("-mode")) button.textContent = active ? "BELL" : "SHELF";
       if (toggle.includes("bypass")) button.textContent = active ? "BYPASSED" : "BYPASS";
       if (toggle === "dim") mixer.classList.toggle("is-dimmed",active);
       if (toggle.startsWith("fx-return-mute-")) button.closest(".r10-return-row")?.classList.toggle("is-muted",active);
@@ -165,13 +166,29 @@ function bindMixerControls() {
     if (action === "rack" || action === "sequencer") document.querySelector('[data-view="' + action + '"]')?.click();
   });
   mixer.addEventListener("dblclick", event => {
-    const summary = event.target.closest(".r10-section > summary");
+    const summary = event.target.closest(".r10-section > summary,.r10-master-empty-input > summary");
     if (!summary) return;
     event.preventDefault();
     const source = summary.parentElement;
     const sectionName = source.dataset.section;
     const nextOpen = !source.open;
-    mixer.querySelectorAll('.r10-section[data-section="' + sectionName + '"]').forEach(item => item.open = nextOpen);
+    mixer.querySelectorAll('details[data-section="' + sectionName + '"]').forEach(item => item.open = nextOpen);
+    const masterMap = {eq:"fxSends",fxSends:"fxReturns",inserts:"masterInserts",fader:"masterFader"};
+    const masterId = masterMap[sectionName];
+    if (masterId) {
+      const masterSection = mixer.querySelector('[data-master-section="' + masterId + '"]');
+      masterSection?.classList.toggle("is-content-hidden",!nextOpen);
+    }
+  });
+  mixer.addEventListener("dblclick", event => {
+    const name = event.target.closest("[data-channel-name]");
+    if (!name) return;
+    const channel = name.closest(".r10-channel-strip");
+    const next = window.prompt("Nombre del canal",name.textContent);
+    if (next?.trim()) {
+      name.textContent = next.trim().slice(0,40);
+      channel?.setAttribute("aria-label","Canal " + name.textContent);
+    }
   });
   refreshChannelNames();
 }
