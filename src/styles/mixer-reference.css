@@ -227,3 +227,24 @@
   gap:4px;
   padding:3px 2px;
 }
+
+/* Reason 10.3 Input: red section cap and nested Signal Path subheading */
+#mixer-panel .r10-section[data-section="input"]>summary{
+  background:linear-gradient(#e65b50 0%,#b92f2b 58%,#8f211f 100%);
+  color:#fff;
+  border-top-color:#741a18;
+}
+#mixer-panel .r10-subsection-label{
+  grid-column:1/-1;
+  padding:2px 1px 1px;
+  border-top:1px solid #969b98;
+  color:#303634;
+  font:700 6px/8px Arial,Helvetica,sans-serif;
+  letter-spacing:.45px;
+}
+#mixer-panel .r10-signal-path-controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:3px;
+  padding:1px 0 2px;
+}
