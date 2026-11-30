@@ -259,3 +259,48 @@
 #mixer-panel .r10-master-footer button[data-action="mute-all"],
 #mixer-panel .r10-master-footer button[data-action="solo-all"]{font-size:6px;line-height:7px;letter-spacing:-.1px}
 #mixer-panel .r10-send-name,#mixer-panel .r10-return-name{color:#202523;font-weight:700}
+
+/* --- Master FX SENDS: compact downward disclosure --- */
+#mixer-panel .r10-master-sends{
+  flex:0 0 17px;
+  min-height:17px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  border-bottom:1px solid #878d8a;
+  transition:flex-basis .16s ease;
+}
+#mixer-panel .r10-master-sends.is-expanded{
+  flex:0 0 min(25%,220px);
+  min-height:92px;
+}
+#mixer-panel .r10-master-sends .r10-master-toggle{
+  flex:0 0 17px;
+  width:100%;
+  border:0;
+  text-align:left;
+  cursor:pointer;
+}
+#mixer-panel .r10-master-disclosure{
+  margin-left:auto;
+  color:#dce4df;
+  font:700 10px/10px Arial,sans-serif;
+}
+#mixer-panel .r10-master-sends .r10-send-list{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  display:flex;
+  flex-direction:column;
+  padding:1px 3px;
+  scrollbar-width:thin;
+}
+#mixer-panel .r10-master-sends .r10-send-row{
+  flex:0 0 27px;
+  min-height:27px;
+  max-height:27px;
+}
+#mixer-panel .r10-master-sends.is-collapsed .r10-send-list{
+  display:none;
+}
