@@ -29,12 +29,12 @@ const section = (id, title, body, open = false, extra = "") => `
 function renderBand(band, channelId) {
   const mid = band.id === "hmf" || band.id === "lmf";
   const key = (control) => param("eq-" + band.id, control, channelId);
-  const modeButton = mid ? "" : toggle("BELL", key("mode"), true, "r10-square");
+  const modeButton = mid ? toggle("E", key("enable"), false, "r10-square") : toggle("BELL", key("mode"), true, "r10-square");
   return `
     <div class="r10-eq-band">
       <b class="r10-band-name">${escapeHtml(band.label)}</b>
       <div class="r10-band-controls ${mid ? "is-parametric" : "is-shelf"}">
-        ${knob("dB",band.color,48,key("gain"),{min:-18,max:18})}
+        ${knob("dB",band.color,0,key("gain"),{min:-18,max:18})}
         ${knob("kHz",band.color,[65,55,42,28][["hf","hmf","lmf","lf"].indexOf(band.id)] ?? 50,key("frequency"))}
         ${mid ? knob("Q",band.color,35,key("q"),{min:0.1,max:10,step:0.1}) : ""}
         ${modeButton}
@@ -52,7 +52,7 @@ function renderChannel(channelConfig, index) {
   const sends = channelConfig.sections.fxSends;
   const inputBody = `
     <div class="r10-input-grid">
-      ${knob("GAIN","orange",50,key("input","gain"),{min:-18,max:18})}
+      ${knob("GAIN","orange",0,key("input","gain"),{min:-18,max:18})}
       <div class="r10-input-toggles">${toggle("INV",key("input","phase"))}${toggle("INSERT PRE",key("input","insert-pre"))}${toggle("DYN POST EQ",key("input","dyn-post-eq"))}</div>
       ${toggle("FILTERS TO DYN S/C",key("input","filters-sidechain"))}
     </div>`;
@@ -63,9 +63,9 @@ function renderChannel(channelConfig, index) {
       <b>COMPRESSOR / LIMITER</b>
       <div class="r10-dynamics-controls">
         ${toggle("ON",key("dynamics","comp-on"))}${toggle("PEAK",key("dynamics","comp-peak"))}
-        ${knob("RATIO","orange",20,key("dynamics","comp-ratio"),{min:1,max:100})}
-        ${knob("THRES","orange",60,key("dynamics","comp-threshold"),{min:-52,max:0})}
-        ${knob("REL","orange",35,key("dynamics","comp-release"),{min:100,max:1000})}
+        ${knob("RATIO","orange",4,key("dynamics","comp-ratio"),{min:1,max:100})}
+        ${knob("THRES","orange",-18,key("dynamics","comp-threshold"),{min:-52,max:0})}
+        ${knob("REL","orange",250,key("dynamics","comp-release"),{min:100,max:1000})}
         ${toggle("FAST",key("dynamics","comp-fast"))}
         <span class="r10-gain-reduction">GR <b data-meter="comp-${index}">0</b> dB</span>
       </div>
@@ -74,10 +74,10 @@ function renderChannel(channelConfig, index) {
       <b>GATE / EXPANDER</b>
       <div class="r10-dynamics-controls">
         ${toggle("ON",key("dynamics","gate-on"))}${toggle("EXP",key("dynamics","gate-exp"))}
-        ${knob("RANGE","blue",40,key("dynamics","gate-range"),{min:-40,max:0})}
-        ${knob("THRES","blue",60,key("dynamics","gate-threshold"),{min:-52,max:0})}
-        ${knob("REL","blue",35,key("dynamics","gate-release"),{min:100,max:1000})}
-        ${knob("HOLD","blue",20,key("dynamics","gate-hold"),{min:0,max:4000})}
+        ${knob("RANGE","blue",-12,key("dynamics","gate-range"),{min:-40,max:0})}
+        ${knob("THRES","blue",-24,key("dynamics","gate-threshold"),{min:-52,max:0})}
+        ${knob("REL","blue",250,key("dynamics","gate-release"),{min:100,max:1000})}
+        ${knob("HOLD","blue",200,key("dynamics","gate-hold"),{min:0,max:4000})}
         ${toggle("FAST",key("dynamics","gate-fast"))}
         <span class="r10-gain-reduction">GR <b data-meter="gate-${index}">0</b> dB</span>
       </div>
@@ -149,11 +149,11 @@ function renderMasterCompressor(config) {
       <header class="r10-section-heading"><span>MASTER COMPRESSOR</span><i></i></header>
       <div class="r10-master-comp-controls">
         ${toggle("ON","master-comp-on")}
-        ${knob("THRES","orange",55,"master-comp-threshold",{min:-30,max:0})}
+        ${knob("THRES","orange",-12,"master-comp-threshold",{min:-30,max:0})}
         <label class="r10-select-control">RATIO<select data-param="master-comp-ratio">${options("ratio").map(v=>`<option>${escapeHtml(v)}</option>`).join("")}</select></label>
         <label class="r10-select-control">ATTACK<select data-param="master-comp-attack">${options("attack").map(v=>`<option>${escapeHtml(v)}</option>`).join("")}</select></label>
         <label class="r10-select-control">RELEASE<select data-param="master-comp-release">${options("release").map(v=>`<option>${escapeHtml(v)}</option>`).join("")}</select></label>
-        ${knob("MAKE-UP","orange",50,"master-comp-makeup",{min:-5,max:15})}
+        ${knob("MAKE-UP","orange",0,"master-comp-makeup",{min:-5,max:15})}
         ${toggle("KEY","master-comp-key")}
         <span class="r10-master-comp-meter">GR <b data-meter="master-comp">0</b> dB</span>
       </div>
@@ -177,7 +177,7 @@ function renderMaster(config) {
       <b>${i+1}</b>
       <span class="r10-return-name" data-return-name="master-${i+1}">${i===0?"RV7000 2":i===1?"AMB Blue Room":"FX Return "+(i+1)}</span>
       ${knob("LEVEL","green",100,"fx-return-level-"+(i+1),{min:0,max:127})}
-      ${knob("PAN","black",50,"fx-return-pan-"+(i+1),{min:-100,max:100})}
+      ${knob("PAN","black",0,"fx-return-pan-"+(i+1),{min:-100,max:100})}
       <span class="r10-return-meter" data-meter="fx-return-"+(i+1)"></span>
       <button type="button" data-action="edit-return" data-index="${i+1}">EDIT</button>
       ${toggle("M","fx-return-mute-"+(i+1))}
@@ -207,20 +207,24 @@ function renderMaster(config) {
     </div>`;
   return `
     <aside class="r10-master-strip" aria-label="Master Section">
+      <details class="r10-master-empty-input" data-section="input">
+        <summary class="r10-section-heading"><span>INPUT</span><i></i></summary>
+        <div class="r10-master-empty-body"></div>
+      </details>
       ${renderMasterCompressor(config)}
-      <section class="r10-master-sends" data-master-section="fxSends">
+      <section class="r10-master-sends" data-master-section="fxSends" data-section="fxSends">
         <header class="r10-section-heading"><span>FX SEND</span><i></i></header>
         <div class="r10-send-list">${sends}</div>
       </section>
-      <section class="r10-master-inserts" data-master-section="masterInserts">
+      <section class="r10-master-inserts" data-master-section="masterInserts" data-section="inserts">
         <header class="r10-section-heading"><span>MASTER INSERTS</span><i></i></header>
         ${insert}
       </section>
-      <section class="r10-master-returns" data-master-section="fxReturns">
+      <section class="r10-master-returns" data-master-section="fxReturns" data-section="fxSends">
         <header class="r10-section-heading"><span>FX RETURNS</span><i></i></header>
         <div class="r10-return-list">${returns}</div>
       </section>
-      <section class="r10-master-output" data-master-section="masterFader">
+      <section class="r10-master-output" data-master-section="masterFader" data-section="fader">
         <header class="r10-section-heading"><span>MASTER FADER</span><i></i></header>
         <div class="r10-master-output-body">${masterFader}${controlRoom}</div>
       </section>
