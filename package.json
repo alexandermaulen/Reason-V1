@@ -1,0 +1,9 @@
+{
+  "name": "reason-v1",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check src/core/app.js && node --check src/ui/browser.js && node --check src/ui/rack.js && node --check src/ui/mixer.js && node --check src/ui/sequencer.js && node --check src/ui/transport.js"
+  }
+}
