@@ -17,3 +17,48 @@ export function laneBarFromPointer(clientX, laneRectLeft, barWidth, zoom) {
   }
   return Math.max(0, (clientX - laneRectLeft) / (barWidth * zoom));
 }
+
+export function createClip(lane, clip) {
+  if (!lane || !Array.isArray(lane.clips) || !clip?.id) throw new TypeError("Invalid lane or clip");
+  lane.clips.push(clip);
+  return clip;
+}
+
+export function moveClip(clip, start, snap) {
+  if (!clip) throw new TypeError("Clip is required");
+  clip.start = snapBarFor(start, snap);
+  return clip.start;
+}
+
+export function splitClip(lane, clipId, cut, nextId) {
+  const index = lane?.clips?.findIndex(item => item.id === clipId) ?? -1;
+  if (index < 0) return null;
+  const clip = lane.clips[index];
+  const local = cut - clip.start;
+  if (!Number.isFinite(cut) || local <= 0.05 || local >= clip.length - 0.05) return null;
+  const right = JSON.parse(JSON.stringify(clip));
+  right.id = nextId;
+  right.name = clip.name + " (2)";
+  right.start = cut;
+  right.length = clip.start + clip.length - cut;
+  if (clip.notes) {
+    right.notes = clip.notes.filter(note => note.s + note.l > local).map(note => ({ ...note, s: Math.max(0, note.s - local) }));
+    clip.notes = clip.notes.filter(note => note.s < local);
+  }
+  clip.length = local;
+  lane.clips.splice(index + 1, 0, right);
+  return right;
+}
+
+export function toggleClipMute(clip) {
+  if (!clip) throw new TypeError("Clip is required");
+  clip.muted = !clip.muted;
+  return clip.muted;
+}
+
+export function eraseClip(lane, clipId) {
+  if (!lane || !Array.isArray(lane.clips)) return false;
+  const before = lane.clips.length;
+  lane.clips = lane.clips.filter(clip => clip.id !== clipId);
+  return lane.clips.length !== before;
+}
