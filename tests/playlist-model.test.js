@@ -92,3 +92,51 @@ test("Undo and Redo restore clip snapshots and new checkpoints clear Redo", () =
   history.checkpoint();
   assert.equal(history.redo(), false);
 });
+
+import { snapBeatsFor, snapBeatFor, createNote, moveNote, resizeNote, setNoteVelocity, quantizeNotes, transposeNotes } from "../src/core/playlist-model.js";
+
+test("MIDI snap converts Reason note divisions into quarter-note beats", () => {
+  assert.equal(snapBeatsFor("1/4"), 1);
+  assert.equal(snapBeatsFor("1/8"), 0.5);
+  assert.equal(snapBeatsFor("1/16"), 0.25);
+  assert.equal(snapBeatsFor("1/32"), 0.125);
+  assert.equal(snapBeatFor(0.37, "1/16"), 0.25);
+  assert.equal(snapBeatFor(0.37, "OFF"), 0.37);
+});
+
+test("MIDI notes can be created, moved and resized on the active grid", () => {
+  const clip = { notes: [] };
+  const note = createNote(clip, { n: 60, s: 0.37, l: 0.7, v: 90 }, "n1");
+  assert.equal(note.n, 60);
+  assert.equal(note.s, 0.37);
+  moveNote(note, 1.13, 64, "1/8");
+  assert.equal(note.s, 1);
+  assert.equal(note.n, 64);
+  assert.equal(resizeNote(note, 0.62, "1/8"), 0.5);
+  assert.equal(clip.notes.length, 1);
+});
+
+test("MIDI velocity, quantize and transpose are bounded and selection-aware", () => {
+  const notes = [
+    { id: "a", n: 60, s: 0.37, l: 1, v: 80 },
+    { id: "b", n: 127, s: 1.13, l: 1, v: 90 }
+  ];
+  assert.equal(setNoteVelocity(notes[0], 150), 127);
+  assert.equal(quantizeNotes(notes, "1/8", ["a"]), 1);
+  assert.equal(notes[0].s, 0.5);
+  assert.equal(notes[1].s, 1.13);
+  assert.equal(transposeNotes(notes, 2, ["b"]), 1);
+  assert.equal(notes[1].n, 127);
+  assert.equal(transposeNotes(notes, -12, ["a"]), 1);
+  assert.equal(notes[0].n, 48);
+});
+
+test("MIDI note model rejects invalid structures and clamps pitch/velocity", () => {
+  assert.throws(() => createNote(null, {}, "n"), TypeError);
+  const clip = { notes: [] };
+  const note = createNote(clip, { n: 200, s: -1, l: 0, v: 0 }, "n2");
+  assert.equal(note.n, 127);
+  assert.equal(note.s, 0);
+  assert.equal(note.v, 86);
+});
+
