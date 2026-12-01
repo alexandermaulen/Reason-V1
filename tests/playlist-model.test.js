@@ -68,3 +68,21 @@ test("Eraser removes only the requested clip", () => {
   assert.deepEqual(lane.clips, [{ id: "b" }]);
   assert.equal(eraseClip(lane, "missing"), false);
 });
+
+import { createHistory } from "../src/core/playlist-model.js";
+
+test("Undo and Redo restore clip snapshots and new checkpoints clear Redo", () => {
+  let state = [{ id: "clip-a", start: 0 }];
+  const history = createHistory(() => state, next => { state = next; });
+  history.checkpoint();
+  state[0].start = 2;
+  assert.equal(history.undo(), true);
+  assert.equal(state[0].start, 0);
+  assert.equal(history.redo(), true);
+  assert.equal(state[0].start, 2);
+  history.checkpoint();
+  state[0].start = 3;
+  assert.equal(history.undo(), true);
+  history.checkpoint();
+  assert.equal(history.redo(), false);
+});
