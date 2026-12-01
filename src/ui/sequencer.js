@@ -178,12 +178,9 @@ function pointerDown(event, root) {
   if (state.tool === "eraser") { checkpoint(); lane.clips = lane.clips.filter(c => c.id !== clip.id); state.selectedClip = null; render(); return; }
   if (state.tool === "mute") { checkpoint(); clip.muted = !clip.muted; render(); return; }
   if (state.tool === "razor") { const rect = clipEl.parentElement.getBoundingClientRect(); const at = snapAt((event.clientX - rect.left) / rect.width * state.bars); if (at > clip.start && at < clip.start + clip.length) { checkpoint(); const right = clone(clip); right.id = "clip-" + Date.now(); right.length = clip.start + clip.length - at; right.start = at; clip.length = at - clip.start; lane.clips.push(right); } render(); return; }
-  checkpoint();
   const rect = clipEl.parentElement.getBoundingClientRect();
   state.drag = { id: clip.id, laneId: lane.id, startX: event.clientX, originalStart: clip.start, originalLength: clip.length, width: rect.width, mode: resize?.dataset.resize || "move" };
-  render();
-  const fresh = $('[data-clip-id="' + clip.id + '"]', root);
-  fresh?.classList.add("dragging");
+  root.querySelectorAll(".r10-clip").forEach(node => node.classList.toggle("selected", node.dataset.clipId === clip.id));
 }
 function pointerMove(event, root) {
   if (!state.drag) return;
@@ -198,13 +195,15 @@ function pointerMove(event, root) {
   const el = $('[data-clip-id="' + clip.id + '"]', root);
   if (el) { el.style.left = (clip.start / state.bars * 100) + "%"; el.style.width = (clip.length / state.bars * 100) + "%"; }
 }
-function pointerUp() { if (state.drag) { state.drag = null; render(); } }
+function pointerUp() { if (state.drag) { checkpoint(); state.drag = null; render(); } }
 export function renderSequencer() { render(); return $("#sequencer-panel")?.innerHTML || ""; }
 export function bindSequencerControls() {
   const root = $("#sequencer-panel");
   if (!root || root.dataset.bound) return;
   root.dataset.bound = "1";
   root.addEventListener("click", event => {
+    const trackControl = event.target.closest("[data-track-action]");
+    if (trackControl) { const track = trackOf(trackControl.closest("[data-track-id]")?.dataset.trackId); if (track) { const key = ({ mute: "muted", solo: "solo", record: "recordEnabled", automation: "automationRecordEnabled" })[trackControl.dataset.trackAction]; track[key] = !track[key]; trackControl.classList.toggle("active", track[key]); trackControl.setAttribute("aria-pressed", String(track[key])); } return; }
     const tool = event.target.closest("[data-tool]");
     if (tool) { setTool(tool.dataset.tool); return; }
     const button = event.target.closest("[data-action]");
