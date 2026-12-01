@@ -46,7 +46,7 @@ export function renderSequencer(){
   if(b.dataset.zoom){zoom=Math.max(.5,Math.min(2,zoom+(b.dataset.zoom==="+"?.125:-.125)));$("[data-zoom-value]").textContent=Math.round(zoom*100)+"%";renderRuler();render();return;}
  });
  root.addEventListener("change",e=>{if(e.target.matches("[data-snap]")){snap=e.target.value;state("SNAP "+snap);return;}const f=e.target.dataset.field,c=currentClip(),t=currentTrack();if(f==="name"&&c)c.clip.name=e.target.value;if(f==="start"&&c)c.clip.start=Math.max(0,Number(e.target.value)-1);if(f==="length"&&c)c.clip.length=Math.max(1,Number(e.target.value));if(f==="track-name"&&t)t.name=e.target.value;render();});
- $(".r10-seq-lanes-scroll").addEventListener("dblclick",e=>{const row=e.target.closest("[data-lane-row]");if(!row||tool!=="pencil")return;const t=tracks.find(x=>x.lanes.some(l=>l.id===row.dataset.laneRow)),l=t.lanes.find(x=>x.id===row.dataset.laneRow),rect=row.getBoundingClientRect(),bar=Math.max(0,Math.floor((e.clientX-rect.left+e.currentTarget.scrollLeft)/(barW*zoom)));const c={id:"clip-"+next++,name:l.name+" Clip",start:bar,length:4,kind:l.kind||(t.type==="AUDIO"?"audio":t.type==="AUTOMATION"?"automation":"notes"),notes:[]};l.clips.push(c);selectedTrack=t.id;selectedLane=l.id;selectedClip=c.id;render();state("CLIP CREATED");});
+ // Creación de clips: gesto Pencil con arrastre, gestionado en pointerdown/pointermove.
  $("[data-piano]").addEventListener("dblclick",e=>{const c=currentClip(),grid=e.target.closest(".note-grid");if(!c||!grid)return;const r=grid.getBoundingClientRect(),x=(e.clientX-r.left)/(barW*zoom/4),y=(e.clientY-r.top)/15;checkpoint();c.clip.notes.push({n:Math.max(24,47-Math.floor(y)),s:Math.max(0,Math.floor(x)),l:1,v:86});renderPiano(c.clip);state("NOTE INSERTED");});
 
  // --- INICIO DEL FIX: edición de clips y Undo/Redo ---
@@ -59,7 +59,7 @@ export function renderSequencer(){
    to.push(snapshot());const data=JSON.parse(from.pop());tracks.splice(0,tracks.length,...data);
    selectedTrack=tracks[0]?.id||null;selectedLane=tracks[0]?.lanes[0]?.id||null;selectedClip=null;render();state(direction.toUpperCase()+" · RESTORED");
  }
- const snapBars=()=>({ "1/4":1,"1/8":.5,"1/16":.25,"1/32":.125,"OFF":0 }[snap]??.25);
+ const snapBars=()=>({ "1/4":.25,"1/8":.125,"1/16":.0625,"1/32":.03125,"OFF":0 }[snap]??.0625);
  const snapBar=value=>{const step=snapBars();return step?Math.max(0,Math.round(value/step)*step):Math.max(0,value);};
  let clipDrag=null,drawDrag=null;
  const lanesPane=$(".r10-seq-lanes-scroll");
@@ -79,7 +79,7 @@ export function renderSequencer(){
      if(tool==="eraser"){checkpoint();found.lane.clips=found.lane.clips.filter(c=>c.id!==found.clip.id);selectedClip=null;render();state("CLIP DELETED");return;}
      if(tool==="arrow"){
        selectedClip=found.clip.id;selectedTrack=found.track.id;selectedLane=found.lane.id;render();
-       clipDrag={clip:found.clip,originX:e.clientX,start:found.clip.start,moved:false};
+       checkpoint();clipDrag={clip:found.clip,originX:e.clientX,start:found.clip.start,moved:false};
        lanesPane.setPointerCapture?.(e.pointerId);e.preventDefault();return;
      }
    }
