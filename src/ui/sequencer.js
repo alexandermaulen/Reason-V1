@@ -1,4 +1,4 @@
-import { snapBarsFor, snapBarFor, laneBarFromPointer, createClip, moveClip, splitClip, toggleClipMute, eraseClip } from "../core/playlist-model.js";
+import { snapBarsFor, snapBarFor, laneBarFromPointer, createClip, moveClip, splitClip, toggleClipMute, eraseClip, createHistory } from "../core/playlist-model.js";
 
 const initialTracks = () => [
   {id:"track-kong",name:"KONG",type:"INSTRUMENT",color:"#8cae58",lanes:[{id:"lane-kong",name:"Notes",kind:"notes",clips:[{id:"clip-kong",name:"Drums 01",start:0,length:8,kind:"notes",notes:[{n:36,s:0,l:1},{n:42,s:1,l:1},{n:38,s:2,l:1},{n:42,s:3,l:1},{n:36,s:4,l:1},{n:42,s:5,l:1},{n:38,s:6,l:1},{n:42,s:7,l:1}]}]}]},
@@ -52,13 +52,10 @@ export function renderSequencer(){
  $("[data-piano]").addEventListener("dblclick",e=>{const c=currentClip(),grid=e.target.closest(".note-grid");if(!c||!grid)return;const r=grid.getBoundingClientRect(),x=(e.clientX-r.left)/(barW*zoom/4),y=(e.clientY-r.top)/15;checkpoint();c.clip.notes.push({n:Math.max(24,47-Math.floor(y)),s:Math.max(0,Math.floor(x)),l:1,v:86});renderPiano(c.clip);state("NOTE INSERTED");});
 
  // --- INICIO DEL FIX: edición de clips y Undo/Redo ---
- const undoStack=[],redoStack=[];
- const snapshot=()=>JSON.stringify(tracks);
- function checkpoint(){undoStack.push(snapshot());if(undoStack.length>80)undoStack.shift();redoStack.length=0;}
+ const history=createHistory(()=>tracks,data=>tracks.splice(0,tracks.length,...data));
+ function checkpoint(){history.checkpoint();}
  function restoreHistory(direction){
-   const from=direction==="undo"?undoStack:redoStack,to=direction==="undo"?redoStack:undoStack;
-   if(!from.length){state(direction==="undo"?"NOTHING TO UNDO":"NOTHING TO REDO");return;}
-   to.push(snapshot());const data=JSON.parse(from.pop());tracks.splice(0,tracks.length,...data);
+   if(!history[direction]()){state(direction==="undo"?"NOTHING TO UNDO":"NOTHING TO REDO");return;}
    selectedTrack=tracks[0]?.id||null;selectedLane=tracks[0]?.lanes[0]?.id||null;selectedClip=null;render();state(direction.toUpperCase()+" · RESTORED");
  }
  const snapBars=()=>snapBarsFor(snap);
