@@ -42,8 +42,19 @@ export function splitClip(lane, clipId, cut, nextId) {
   right.start = cut;
   right.length = clip.start + clip.length - cut;
   if (clip.notes) {
-    right.notes = clip.notes.filter(note => note.s + note.l > local).map(note => ({ ...note, s: Math.max(0, note.s - local) }));
-    clip.notes = clip.notes.filter(note => note.s < local);
+    const leftNotes = [];
+    const rightNotes = [];
+    for (const note of clip.notes) {
+      const noteEnd = note.s + note.l;
+      if (note.s < local) {
+        leftNotes.push({ ...note, l: Math.min(noteEnd, local) - note.s });
+      }
+      if (noteEnd > local) {
+        rightNotes.push({ ...note, s: Math.max(0, note.s - local), l: noteEnd - Math.max(note.s, local) });
+      }
+    }
+    clip.notes = leftNotes;
+    right.notes = rightNotes;
   }
   clip.length = local;
   lane.clips.splice(index + 1, 0, right);
