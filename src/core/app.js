@@ -1,7 +1,7 @@
 import { renderBrowser } from "../ui/browser.js";
 import { renderRack } from "../ui/rack.js";
 import { renderMixer } from "../ui/mixer.js";
-import { renderSequencer } from "../ui/sequencer.js";
+import { renderSequencer, bindSequencerControls } from "../ui/sequencer.js";
 import { renderTransport } from "../ui/transport.js";
 import { bindWorkspaceNavigation } from "./workspace.js";
 import { reasonSpectrum } from "../audio/spectrum-engine.js";
@@ -313,6 +313,7 @@ async function boot() {
     if (status) status.textContent = "Mixer config fallback · JSON no disponible";
   }
   mount("sequencer-panel", renderSequencer);
+  bindSequencerControls();
   mount("transport-panel", renderTransport);
   bindWorkspaceNavigation();
   bindTransportDemo();
