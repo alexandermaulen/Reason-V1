@@ -273,7 +273,7 @@ Capas:
 - **Transport Adapter:** posición, reproducción, grabación, loop, click, tempo/meter.
 - **Persistence:** serialización del modelo, independiente del DOM.
 
-Identificadores internos sugeridos: sequencer, songView, editMode, blocksView, track, lane, clip, event, audioClip, noteClip, automationClip, patternClip, blockClip, songPosition, leftLocator, rightLocator, songEndMarker, snap, inspector, songNavigator, transport.
+Identificadores internos sugeridos: sequencer, songView, editMode, track, lane, clip, event, audioClip, noteClip, automationClip, patternClip, songPosition, leftLocator, rightLocator, songEndMarker, snap, inspector, songNavigator, transport. Blocks quedan excluidos del alcance de Reason V1.
 
 
 Tiempo: almacenar posición musical como ticks/subticks o representación racional. Píxeles se calculan desde zoom/scroll. Snap afecta interacción, no la precisión almacenada. Zoom nunca altera posición/duración.
