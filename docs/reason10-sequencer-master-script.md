@@ -18,7 +18,6 @@ Fuentes oficiales:
 - [Reason 10.1 Operation Manual (PDF)](https://cdn.propellerheads.se/Reason10/Manuals/Reason_101_Operation_Manual.pdf)
 - [Reason 10 Key Commands (PDF)](https://a.phcdn.se/Reason10/Manuals/Reason_10_Key_Commands.pdf)
 
-Capítulos/páginas impresas identificadas: Sequencer Functions 83–128; Recording in the Sequencer 129–168; Arranging in the Sequencer 169–194; Audio Editing in the Sequencer 195–228 aprox.; Note and Automation Editing comienza alrededor de p. 229; Working with Blocks in the Sequencer 299–314.
 
 ## 1. Mapa de la ventana Sequencer — Song View
 
@@ -28,7 +27,6 @@ Capítulos/páginas impresas identificadas: Sequencer Functions 83–128; Record
 | Inspector | Propiedades contextuales | Position, Length, Fade In/Out, Level y valores de eventos |
 | Track List | Estructura vertical | Tracks, lanes, nombre, color, Mute, Solo, Record Enable, Automation Record Enable |
 | Ruler | Referencia temporal | Bar/Beat, Song Position Pointer, Left/Right Loop Locators, Song End Marker |
-| Blocks Track | Automatización de secciones | Block Automation Clips; solo si Blocks está habilitado |
 | Edit/Arrangement Pane | Superficie principal | Tracks, lanes, audio, note, automation y pattern clips |
 | Scrollbars | Navegación | Desplazamiento por tracks y lanes |
 | Song Navigator | Vista global | Zona visible, zoom y navegación horizontal |
@@ -41,29 +39,19 @@ La Track List queda a la izquierda; el arreglo temporal a la derecha; Ruler enci
 ## 2. Modos de trabajo
 
 ### Song View / Arrange Mode
-Vista general normal. Muestra clips de todos los tracks y permite organizar el arreglo: seleccionar, mover, duplicar, cortar, unir, colorear, nombrar, mutear y redimensionar clips. Blocks Track aparece si Enable Blocks está activo. Algunos clips pueden editarse inline.
 
 ### Edit Mode
 Muestra información detallada de un track o lane y permite editar eventos dentro de clips. Instrument Tracks tienen un solo Edit Mode; Audio Tracks tienen Slice Edit, Pitch Edit y Comp Edit. Note Clips y Comp Audio Clips pueden abrir Edit Mode automáticamente. Single Take Audio Clips y Parameter Automation Clips pueden abrirse inline. Acceso documentado mediante Edit buttons o Ctrl/Cmd+E; también figura Shift+Tab en los comandos.
-
-### Blocks View
-Los Blocks son secciones reutilizables de canción, con longitud y tracks definidos. Block View permite editar su contenido. Song View organiza cuándo se reproduce cada Block mediante Block Automation Clips. La Blocks Track solo aparece con Enable Blocks. El cambio Song/Blocks usa B cuando Blocks está habilitado.
-
-Operaciones identificadas: seleccionar, renombrar, definir longitud, cambiar color, grabar y editar clips en Block View; crear, redimensionar y reasignar Block Automation Clips; mutear lanes; convertir Block Automation Clips a Song Clips y combinar ambos tipos.
-
-**Regla:** Blocks no es una pista MIDI común ni un simple marcador.
 
 ## 3. Modelo de datos obligatorio
 
 **Song → Track → Lane → Clip → Event**
 
-- Song: tempo, time signature, posición, locators, tracks, Blocks y estado de transporte.
 - Track: unidad estructural, asociada a dispositivo o función especial; nombre, color, orden y estados.
 - Lane: carril paralelo dentro del track; define el tipo de contenido.
 - Clip: contenedor temporal con posición, duración, selección, mute y propiedades propias.
 - Event: nota, controlador, automatización de parámetro, patrón u otro dato compatible.
 
-Tipos de contenido: Audio recordings; Note events; Performance Controller events; Parameter Automation events; Pattern events; Block Automation Clips; Tempo y Time Signature automation. No aplanar estos tipos en un único objeto gráfico.
 
 ## 4. Tracks y Track List
 
@@ -73,7 +61,6 @@ Tipos de contenido: Audio recordings; Note events; Performance Controller events
 - **Instrument Track:** asociado a instrumento o dispositivo MIDI externo; contiene Note Lane(s), notas y performance controllers.
 - **Mixer/Device automation:** automatiza parámetros de dispositivos o canales.
 - **Pattern-based track/lane:** contiene Pattern Lane y Pattern Automation.
-- **Blocks Track:** especial, condicional a Enable Blocks.
 
 ### Controles
 Track name/color; Mute (M); Solo (S); Record Enable; Record Enable Parameter Automation; plegado/desplegado; selección y orden de tracks; lanes subordinados.
@@ -103,7 +90,6 @@ Operaciones: crear/agregar, eliminar, mover Note Lanes, copiar/duplicar Note Lan
 - Note Clip: eventos de nota en disposición piano-roll.
 - Parameter Automation Clip: curvas/líneas de automatización.
 - Pattern Clip: eventos de patrón.
-- Block Automation Clip: asigna Blocks en Song View.
 
 ### Selección y creación
 Click selecciona; clip seleccionado muestra borde destacado y handles de resize. Click en fondo deselecciona. Grabación crea clips automáticamente. Pencil dibuja clips vacíos y eventos. Doble click con Arrow crea clip vacío de longitud Snap actual; mantener y arrastrar a la derecha crea uno más largo.
@@ -236,12 +222,6 @@ El capítulo cubre audio, note y parameter automation clips en Song View; alguna
 
 Insert/Remove bars afecta el eje temporal; requiere desplazar/ajustar datos posteriores. Bounce in Place crea resultado nuevo; conservar original hasta verificar. Overlap debe tener reglas por tipo.
 
-## 14. Blocks
-Block representa sección reutilizable con longitud y contenido. Block View edita sección; Song View usa Block Automation Clips para asignación temporal.
-
-Block View: seleccionar, renombrar, definir longitud, cambiar color, grabar, editar y organizar clips.
-Song View: crear/redimensionar/reasignar Block Automation Clips; mutear lanes; convertir a Song Clips; combinar con Song Clips.
-
 ## 15. Atajos Reason 10
 
 ### Tools / Sequencer
@@ -250,7 +230,6 @@ Song View: crear/redimensionar/reasignar Block Automation Clips; mutear lanes; c
 | Arrow / Pencil / Eraser / Razor / Mute | Q / W / E / R / T |
 | Magnifying Glass / Hand | Y / U |
 | Toggle Arrange/Edit | Shift+Tab o Ctrl/Cmd+E |
-| Toggle Song/Blocks | B |
 | Open selected clip / Close | Return / Esc |
 | Quantize | Ctrl/Cmd+K |
 | Duplicate Track & Device | Ctrl/Cmd+D |
@@ -288,21 +267,17 @@ Los atajos pueden diferir entre macOS y Windows. No trasladar atajos de Reason 1
 ## 16. Arquitectura recomendada para Reason V1
 
 Capas:
-- **Sequencer Model:** Song, Track, Lane, Clip, Event, locators, tempo/meter, Blocks.
 - **Timeline Engine:** conversión musical/píxeles, Snap, zoom, scroll, selección temporal.
 - **Command Layer:** acciones reversibles con validación por tipo.
-- **Views:** Song View, Edit Mode, Blocks View y audio editors.
 - **Inspector:** propiedades contextuales.
 - **Transport Adapter:** posición, reproducción, grabación, loop, click, tempo/meter.
 - **Persistence:** serialización del modelo, independiente del DOM.
 
 Identificadores internos sugeridos: sequencer, songView, editMode, blocksView, track, lane, clip, event, audioClip, noteClip, automationClip, patternClip, blockClip, songPosition, leftLocator, rightLocator, songEndMarker, snap, inspector, songNavigator, transport.
 
-Undo/redo debe operar sobre comandos del modelo: Create/Delete/Move/Resize, Split/Join/Duplicate, Mute, Edit Event, Quantize, Change Tempo/Meter, Insert/Remove Bars, lane operations, Block assignment y Bounce in Place.
 
 Tiempo: almacenar posición musical como ticks/subticks o representación racional. Píxeles se calculan desde zoom/scroll. Snap afecta interacción, no la precisión almacenada. Zoom nunca altera posición/duración.
 
-Integridad: Audio Clip no acepta Note Events; Note Clip acepta notas/controladores compatibles; Parameter Automation Clip contiene eventos de parámetro; Pattern Clip contiene eventos de patrón; Block Automation Clip asigna Blocks.
 
 ## 17. Orden de implementación limpio
 
@@ -313,7 +288,6 @@ S4 Arreglo: Split, Join, Duplicate, Cut/Copy/Paste, Color, Name, Mute, overlap/m
 S5 Edit Mode/Note Editor: piano roll, selección, edición, quantize, transpose, velocity, reverse, lane extraction.
 S6 Automation Editor: parameter, controller, pattern, tempo, meter; draw/edit/delete/reverse/cleanup.
 S7 Audio Editors: Slice, Pitch, Comp; Takes, markers, stretch/transpose, audition.
-S8 Blocks: Blocks View y Block Automation Clips.
 S9 Transporte/grabación real: Q Record, click/pre-count, Dub/Alt, loop, sync, audio.
 S10 QA: comparación visual, pruebas de acciones, persistencia, adaptación táctil.
 
@@ -322,7 +296,6 @@ S10 QA: comparación visual, pruebas de acciones, persistencia, adaptación tác
 | Área | Estado |
 |---|---|
 | Layout Song View | Mapa consolidado |
-| Song/Edit/Blocks | Reglas generales consolidadas |
 | Tracks y Track List | Inventario consolidado; excepciones por tipo requieren detalle |
 | Lanes | Inventario consolidado |
 | Clips y arreglo | Catálogo consolidado; restricciones por tipo requieren validación |
@@ -332,12 +305,10 @@ S10 QA: comparación visual, pruebas de acciones, persistencia, adaptación tác
 | Audio Editing | Diferencias Slice/Pitch/Comp consolidadas; gestos avanzados pendientes |
 | Note Editing | Temas y operaciones identificados; detalle fino pendiente |
 | Automation Editing | Tipos y operaciones identificados; detalle fino pendiente |
-| Blocks | Modelo y operaciones identificados; excepciones pendientes |
 | Visual fidelity | Pendiente de comparación de capturas y medidas |
 
 ## 19. Criterios de aceptación antes de programar Playlist final
 - [ ] Song View coincide con referencia Reason 10.
-- [ ] Song/Edit/Blocks están separados.
 - [ ] Track/Lane/Clip/Event no se mezclan.
 - [ ] Herramientas tienen comportamiento y estado activo.
 - [ ] Snap, Ruler, locators y Navigator comparten una línea temporal.
@@ -346,7 +317,6 @@ S10 QA: comparación visual, pruebas de acciones, persistencia, adaptación tác
 - [ ] Soporta lanes paralelas y automatización.
 - [ ] Undo/redo actúa sobre modelo.
 - [ ] Slice/Pitch/Comp son editores distintos.
-- [ ] Blocks tiene modelo y vista propios.
 - [ ] Funciones propuestas no se presentan como originales sin fuente.
 - [ ] Capturas se contrastan antes de declarar fidelidad.
 
@@ -356,6 +326,5 @@ Ejemplo: Song Position Pointer → “Posición de reproducción” → songPosi
 Cambiar idioma no renombra estructuras internas.
 
 ## 21. Límite y decisión de trabajo
-Este documento consolida el mapa funcional y alcance de los capítulos relevantes del manual, pero no transcribe palabra por palabra cada procedimiento ni cada excepción. Antes de afirmar paridad exacta se debe validar el detalle de Note and Automation Editing, Audio Editing y Blocks, y comparar capturas originales. Los comportamientos no confirmados permanecen pendientes, sin suposiciones.
 
 La maqueta provisional anterior queda aislada como referencia descartable. La Playlist final se reconstruirá desde este guion, con el modelo correcto primero y la interfaz después. No integrar a main ni publicar hasta superar pruebas.
