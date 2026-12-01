@@ -134,7 +134,7 @@ function render() {
     (Math.floor(state.cursor) + 1) + '.1</span><button data-action="zoom-out">−</button><button data-action="zoom-in">＋</button><button data-action="show-all">ALL</button></div>' +
     '<div class="r10-inspector"><strong>INSPECTOR</strong>' + inspector + '</div>' +
     '<footer class="r10-seq-status"><span>' + state.tracks.length + ' TRACKS</span><span>' + (state.editMode ? 'EDIT MODE' : 'SONG VIEW') +
-    '</span><span>' + state.tool.toUpperCase() + ' TOOL</span><span>' + (state.snap ? 'SNAP ON' : 'SNAP OFF') + '</span><span>BLOCKS EXCLUDED</span></footer></section>';
+    '</span><span>' + state.tool.toUpperCase() + ' TOOL</span><span>' + (state.snap ? 'SNAP ON' : 'SNAP OFF') + '</span></footer></section>';
 }
 function setTool(tool) { state.tool = tool; render(); }
 function action(name, element) {
