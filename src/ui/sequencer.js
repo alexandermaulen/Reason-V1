@@ -1,4 +1,4 @@
-import { snapBarsFor, snapBarFor, laneBarFromPointer, createClip, moveClip, splitClip, toggleClipMute, eraseClip, createHistory } from "../core/playlist-model.js";
+import { snapBarsFor, snapBarFor, laneBarFromPointer, createClip, moveClip, splitClip, toggleClipMute, eraseClip, createHistory, snapBeatsFor, snapBeatFor, createNote, moveNote, resizeNote, setNoteVelocity, quantizeNotes, transposeNotes } from "../core/playlist-model.js";
 
 const initialTracks = () => [
   {id:"track-kong",name:"KONG",type:"INSTRUMENT",color:"#8cae58",lanes:[{id:"lane-kong",name:"Notes",kind:"notes",clips:[{id:"clip-kong",name:"Drums 01",start:0,length:8,kind:"notes",notes:[{n:36,s:0,l:1},{n:42,s:1,l:1},{n:38,s:2,l:1},{n:42,s:3,l:1},{n:36,s:4,l:1},{n:42,s:5,l:1},{n:38,s:6,l:1},{n:42,s:7,l:1}]}]}]},
@@ -7,9 +7,9 @@ const initialTracks = () => [
 ];
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function renderSequencer(){
- const tracks=initialTracks();let selectedTrack=tracks[0].id,selectedLane=tracks[0].lanes[0].id,selectedClip="clip-kong",tool="arrow",snap="1/16",zoom=1,next=1;
+ const tracks=initialTracks();let selectedTrack=tracks[0].id,selectedLane=tracks[0].lanes[0].id,selectedClip="clip-kong",tool="arrow",snap="1/16",zoom=1,next=1;const selectedNoteIds=new Set();
  const root=document.createElement("div");root.className="r10-sequencer";
- root.innerHTML='<header class="r10-seq-head"><div class="r10-seq-title"><span class="r10-seq-mark">R</span><div><small>REASON 10 · SEQUENCER</small><h2>Sequencer</h2></div></div><div class="r10-seq-head-actions"><span data-seq-state>SONG VIEW</span><button data-action="add-track">＋ TRACK</button><button class="primary" data-action="edit">EDIT</button><button data-action="inspector">INSPECTOR</button></div></header><div class="r10-seq-toolbar"><div class="r10-seq-tools"><button data-tool="arrow" class="active" title="Selection">↖</button><button data-tool="pencil" title="Pencil">✎</button><button data-tool="eraser" title="Eraser">⌫</button><button data-tool="razor" title="Razor">╱</button><button data-tool="mute" title="Mute">◩</button><button data-tool="zoom" title="Magnifying Glass">⌕</button><button data-tool="hand" title="Hand">✋</button></div><label>SNAP <select data-snap><option>1/4</option><option>1/8</option><option selected>1/16</option><option>1/32</option><option>OFF</option></select></label><button data-action="undo">↶ UNDO</button><button data-action="redo">↷ REDO</button><span class="spacer"></span><button data-zoom="-">−</button><output data-zoom-value>100%</output><button data-zoom="+">＋</button></div><div class="r10-seq-main"><aside class="r10-seq-tracklist"><header>TRACK LIST <button data-action="add-track">＋</button></header><div data-track-list></div></aside><section class="r10-seq-arrangement"><div class="r10-seq-ruler" data-ruler></div><div class="r10-seq-lanes-scroll"><div data-lanes></div></div><footer class="r10-seq-navigator"><span>SONG NAVIGATOR</span><div data-song-nav></div><span>1—32</span></footer></section><aside class="r10-seq-inspector"><header>INSPECTOR</header><div data-inspector></div></aside></div><footer class="r10-seq-foot"><span data-selection></span><span>SONG VIEW · 4/4 · 120 BPM</span><span>REASON V1</span></footer><section class="r10-seq-edit" hidden><header><div><small>EDIT MODE</small><strong data-edit-title>Note Editor</strong></div><button data-action="close-edit">CLOSE ×</button></header><div class="r10-seq-edit-tools">KEY EDIT　 ·　 SNAP <b data-edit-snap>1/16</b>　 ·　 VELOCITY</div><div class="r10-seq-piano-scroll"><div class="r10-seq-piano" data-piano></div></div><div class="r10-seq-velocity"><span>VELOCITY</span><div data-velocity></div></div></section>';
+ root.innerHTML='<header class="r10-seq-head"><div class="r10-seq-title"><span class="r10-seq-mark">R</span><div><small>REASON 10 · SEQUENCER</small><h2>Sequencer</h2></div></div><div class="r10-seq-head-actions"><span data-seq-state>SONG VIEW</span><button data-action="add-track">＋ TRACK</button><button class="primary" data-action="edit">EDIT</button><button data-action="inspector">INSPECTOR</button></div></header><div class="r10-seq-toolbar"><div class="r10-seq-tools"><button data-tool="arrow" class="active" title="Selection">↖</button><button data-tool="pencil" title="Pencil">✎</button><button data-tool="eraser" title="Eraser">⌫</button><button data-tool="razor" title="Razor">╱</button><button data-tool="mute" title="Mute">◩</button><button data-tool="zoom" title="Magnifying Glass">⌕</button><button data-tool="hand" title="Hand">✋</button></div><label>SNAP <select data-snap><option>1/4</option><option>1/8</option><option selected>1/16</option><option>1/32</option><option>OFF</option></select></label><button data-action="undo">↶ UNDO</button><button data-action="redo">↷ REDO</button><span class="spacer"></span><button data-zoom="-">−</button><output data-zoom-value>100%</output><button data-zoom="+">＋</button></div><div class="r10-seq-main"><aside class="r10-seq-tracklist"><header>TRACK LIST <button data-action="add-track">＋</button></header><div data-track-list></div></aside><section class="r10-seq-arrangement"><div class="r10-seq-ruler" data-ruler></div><div class="r10-seq-lanes-scroll"><div data-lanes></div></div><footer class="r10-seq-navigator"><span>SONG NAVIGATOR</span><div data-song-nav></div><span>1—32</span></footer></section><aside class="r10-seq-inspector"><header>INSPECTOR</header><div data-inspector></div></aside></div><footer class="r10-seq-foot"><span data-selection></span><span>SONG VIEW · 4/4 · 120 BPM</span><span>REASON V1</span></footer><section class="r10-seq-edit" hidden><header><div><small>EDIT MODE</small><strong data-edit-title>Note Editor</strong></div><button data-action="close-edit">CLOSE ×</button></header><div class="r10-seq-edit-tools"><strong>KEY EDIT</strong><span>SNAP <b data-edit-snap>1/16</b></span><button data-edit-action="quantize">QUANTIZE</button><span class="r10-seq-edit-hint">Drag empty grid to draw · drag note to move · drag right edge to resize</span></div><div class="r10-seq-piano-scroll"><div class="r10-seq-piano" data-piano></div></div><div class="r10-seq-velocity"><span>VELOCITY</span><div data-velocity></div></div></section>';
  root.tabIndex=0;
  const $=s=>root.querySelector(s),getTrack=id=>tracks.find(t=>t.id===id),getClip=id=>tracks.flatMap(t=>t.lanes.flatMap(l=>l.clips.map(c=>({clip:c,lane:l,track:t})))).find(x=>x.clip.id===id),currentClip=()=>getClip(selectedClip),currentTrack=()=>getTrack(selectedTrack),barW=112;
  function state(s){$("[data-seq-state]").textContent=s;}
@@ -26,7 +26,19 @@ export function renderSequencer(){
   $("[data-selection]").textContent=c?c.track.name+" / "+c.clip.name:(t?t.name:"No selection");
  }
  function openEdit(){const c=currentClip();if(!c){state("SELECT A CLIP");return;}if(c.clip.kind!=="notes"){state(c.clip.kind.toUpperCase()+" EDITOR PENDING");return;}const edit=$(".r10-seq-edit");edit.hidden=false;$("[data-edit-title]").textContent=c.clip.name;$("[data-edit-snap]").textContent=snap;renderPiano(c.clip);state("EDIT MODE");}
- function renderPiano(c){const labels=Array.from({length:24},(_,i)=>'<div>'+(["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"][(47-i)%12])+'</div>').join("");$("[data-piano]").innerHTML='<div class="key-labels">'+labels+'</div><div class="note-grid" style="width:'+(32*barW*zoom)+'px">'+(c.notes||[]).map((n,i)=>'<button data-note="'+i+'" style="left:'+(n.s*barW*zoom/4)+'px;top:'+((47-n.n)*15)+'px;width:'+(n.l*barW*zoom/4-2)+'px"></button>').join("")+'</div>';$("[data-velocity]").innerHTML=(c.notes||[]).map(n=>'<i style="height:'+(n.v||86)+'%"></i>').join("");}
+ function renderPiano(c){
+  const topPitch=83,rows=48,beatWidth=barW*zoom/4;
+  const maxBeat=Math.max(16,(c.length||4)*4,...(c.notes||[]).map(n=>n.s+n.l));
+  const width=Math.max(4,Math.ceil(maxBeat/4))*barW*zoom;
+  const labels=Array.from({length:rows},(_,i)=>{const pitch=topPitch-i,name=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"][pitch%12],octave=Math.floor(pitch/12)-1;return '<div class="'+(pitch%12===0?"octave":"")+'">'+name+(pitch%12===0?octave:"")+'</div>';}).join("");
+  for(const [i,n] of (c.notes||[]).entries())if(!n.id)n.id=c.id+"-note-"+i;
+  for(const id of [...selectedNoteIds])if(!(c.notes||[]).some(n=>n.id===id))selectedNoteIds.delete(id);
+  const noteMarkup=(c.notes||[]).map(n=>'<button class="r10-midi-note '+(selectedNoteIds.has(n.id)?"selected":"")+'" data-note-id="'+esc(n.id)+'" aria-label="MIDI note '+n.n+'" style="left:'+(n.s*beatWidth)+'px;top:'+((topPitch-n.n)*15)+'px;width:'+Math.max(9,n.l*beatWidth-2)+'px"><span class="note-resize"></span></button>').join("");
+  const grid=$("[data-piano]");
+  grid.innerHTML='<div class="key-labels">'+labels+'</div><div class="note-grid" style="width:'+width+'px;height:'+(rows*15)+'px">'+noteMarkup+'</div>';
+  const velocity=$("[data-velocity]");
+  velocity.innerHTML=(c.notes||[]).map(n=>'<button class="r10-midi-velocity '+(selectedNoteIds.has(n.id)?"selected":"")+'" data-velocity-note="'+esc(n.id)+'" title="Velocity '+(n.v||86)+'"><i style="height:'+((n.v||86)/127*100)+'%"></i></button>').join("");
+ }
  root.addEventListener("pointerdown",e=>{if(!e.target.closest("input,select,textarea,button")){try{root.focus({preventScroll:true});}catch{root.focus();}}},{capture:true});
  root.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
@@ -36,7 +48,8 @@ export function renderSequencer(){
   if(b.dataset.lane){selectedLane=b.dataset.lane;selectedTrack=tracks.find(t=>t.lanes.some(l=>l.id===selectedLane)).id;selectedClip=null;render();return;}
   if(action==="select-track"&&te){selectedTrack=te.dataset.track;selectedLane=currentTrack().lanes[0].id;selectedClip=null;render();return;}
   if(b.dataset.toggle&&te){const t=getTrack(te.dataset.track);t[b.dataset.toggle]=!t[b.dataset.toggle];b.classList.toggle("on",t[b.dataset.toggle]);return;}
-  if(action==="edit"||action==="open-clip"){openEdit();return;}
+  if(b.dataset.editAction==="quantize"){const c=currentClip();if(c?.clip.kind==="notes"){checkpoint();quantizeNotes(c.clip.notes,snap,selectedNoteIds.size?[...selectedNoteIds]:null);renderPiano(c.clip);state("NOTES QUANTIZED");}return;}
+  if(action==="edit"||action==="open-clip"){selectedNoteIds.clear();openEdit();return;}
   if(action==="close-edit"){$(".r10-seq-edit").hidden=true;state("SONG VIEW");return;}
   if(action==="add-track"){checkpoint();const type=(window.prompt("Track type: instrument, audio, automation","instrument")||"").toLowerCase();if(!["instrument","audio","automation"].includes(type)){state("TRACK NOT CREATED");return;}const id="track-"+next++,lane="lane-"+next++;const t={id,name:type.toUpperCase()+" "+(tracks.length+1),type:type.toUpperCase(),color:["#8cae58","#6d9caf","#c18a55","#a77cae"][tracks.length%4],lanes:[{id:lane,name:type==="audio"?"Audio":type==="automation"?"Volume":"Notes",clips:[]}]};tracks.push(t);selectedTrack=id;selectedLane=lane;selectedClip=null;render();state("TRACK CREATED");return;}
   if(action==="add-lane"){checkpoint();const t=currentTrack();if(!t)return;const id="lane-"+next++;t.lanes.push({id,name:"Lane "+(t.lanes.length+1),kind:t.type==="AUDIO"?"audio":t.type==="AUTOMATION"?"automation":"notes",clips:[]});selectedLane=id;render();return;}
@@ -49,8 +62,80 @@ export function renderSequencer(){
  });
  root.addEventListener("change",e=>{if(e.target.matches("[data-snap]")){snap=e.target.value;state("SNAP "+snap);return;}const f=e.target.dataset.field,c=currentClip(),t=currentTrack();if(f==="name"&&c)c.clip.name=e.target.value;if(f==="start"&&c)c.clip.start=Math.max(0,Number(e.target.value)-1);if(f==="length"&&c)c.clip.length=Math.max(1,Number(e.target.value));if(f==="track-name"&&t)t.name=e.target.value;render();});
  // Creación de clips: gesto Pencil con arrastre, gestionado en pointerdown/pointermove.
- $("[data-piano]").addEventListener("dblclick",e=>{const c=currentClip(),grid=e.target.closest(".note-grid");if(!c||!grid)return;const r=grid.getBoundingClientRect(),x=(e.clientX-r.left)/(barW*zoom/4),y=(e.clientY-r.top)/15;checkpoint();c.clip.notes.push({n:Math.max(24,47-Math.floor(y)),s:Math.max(0,Math.floor(x)),l:1,v:86});renderPiano(c.clip);state("NOTE INSERTED");});
 
+ // --- MIDI Edit Mode: drawing, selection, move, resize, velocity and quantize ---
+ const piano=$("[data-piano]");
+ let noteGesture=null;
+ const noteAtPointer=(event,grid)=>{
+   const rect=grid.getBoundingClientRect(),beatWidth=barW*zoom/4;
+   return {beat:Math.max(0,(event.clientX-rect.left)/beatWidth),pitch:Math.max(0,Math.min(127,83-Math.floor((event.clientY-rect.top)/15)))};
+ };
+ piano.addEventListener("pointerdown",event=>{
+   const c=currentClip();if(!c||c.clip.kind!=="notes"||$(".r10-seq-edit").hidden)return;
+   const grid=event.target.closest(".note-grid");if(!grid)return;
+   const point=noteAtPointer(event,grid),noteEl=event.target.closest("[data-note-id]");
+   if(noteEl){
+     const note=c.clip.notes.find(n=>n.id===noteEl.dataset.noteId);if(!note)return;
+     if(event.shiftKey){if(selectedNoteIds.has(note.id))selectedNoteIds.delete(note.id);else selectedNoteIds.add(note.id);renderPiano(c.clip);event.preventDefault();return;}
+     if(!selectedNoteIds.has(note.id)){selectedNoteIds.clear();selectedNoteIds.add(note.id);}
+     const mode=event.target.closest(".note-resize")?"resize":"move";
+     const targets=mode==="move"?c.clip.notes.filter(n=>selectedNoteIds.has(n.id)):[note];
+     checkpoint();
+     noteGesture={mode,originX:event.clientX,originY:event.clientY,beat:point.beat,entries:targets.map(n=>({note:n,s:n.s,n:n.n,l:n.l})),clip:c.clip};
+   }else{
+     selectedNoteIds.clear();
+     const step=snapBeatsFor(snap)||snapBeatsFor("1/32"),start=snapBeatFor(point.beat,snap);
+     checkpoint();
+     const note=createNote(c.clip,{n:point.pitch,s:start,l:step,v:86},c.clip.id+"-note-"+next++);
+     selectedNoteIds.add(note.id);
+     noteGesture={mode:"draw",originX:event.clientX,originY:event.clientY,beat:start,entries:[{note,s:note.s,n:note.n,l:note.l}],clip:c.clip};
+   }
+   piano.setPointerCapture?.(event.pointerId);event.preventDefault();renderPiano(c.clip);
+ });
+ piano.addEventListener("pointermove",event=>{
+   if(!noteGesture)return;
+   const c=noteGesture.clip,beatWidth=barW*zoom/4,dx=(event.clientX-noteGesture.originX)/beatWidth,dy=Math.round((noteGesture.originY-event.clientY)/15);
+   for(const entry of noteGesture.entries){
+     if(noteGesture.mode==="move")moveNote(entry.note,entry.s+dx,entry.n+dy,snap);
+     else if(noteGesture.mode==="resize")resizeNote(entry.note,entry.l+dx,snap);
+     else if(noteGesture.mode==="draw"){
+       const raw=noteGesture.beat+dx;
+       resizeNote(entry.note,Math.max(snapBeatsFor(snap)||snapBeatsFor("1/32"),snapBeatFor(raw,snap)-noteGesture.beat),snap);
+     }
+   }
+   const grid=piano.querySelector(".note-grid");
+   if(grid){
+     for(const entry of noteGesture.entries){
+       const el=grid.querySelector('[data-note-id="'+CSS.escape(entry.note.id)+'"]');
+       if(el){el.style.left=(entry.note.s*beatWidth)+"px";el.style.top=((83-entry.note.n)*15)+"px";el.style.width=Math.max(9,entry.note.l*beatWidth-2)+"px";}
+     }
+   }
+   event.preventDefault();
+ });
+ const finishNoteGesture=()=>{
+   if(!noteGesture)return;
+   const c=noteGesture.clip;noteGesture=null;renderPiano(c);render();state("MIDI NOTE EDITED");
+ };
+ piano.addEventListener("pointerup",finishNoteGesture);
+ piano.addEventListener("pointercancel",finishNoteGesture);
+ const velocityPane=$("[data-velocity]");
+ let velocityGesture=null;
+ const updateVelocity=(event)=>{
+   if(!velocityGesture)return;
+   const rect=velocityPane.getBoundingClientRect(),value=Math.max(1,Math.min(127,Math.round((1-(event.clientY-rect.top)/rect.height)*127)));
+   for(const note of velocityGesture.notes)setNoteVelocity(note,value);
+   for(const note of velocityGesture.notes){const el=velocityPane.querySelector('[data-velocity-note="'+CSS.escape(note.id)+'"] i');if(el)el.style.height=(note.v/127*100)+"%";}
+ };
+ velocityPane.addEventListener("pointerdown",event=>{
+   const c=currentClip(),bar=event.target.closest("[data-velocity-note]");if(!c||!bar)return;
+   const note=c.clip.notes.find(n=>n.id===bar.dataset.velocityNote);if(!note)return;
+   if(!selectedNoteIds.has(note.id)){selectedNoteIds.clear();selectedNoteIds.add(note.id);}
+   velocityGesture={notes:c.clip.notes.filter(n=>selectedNoteIds.has(n.id))};checkpoint();velocityPane.setPointerCapture?.(event.pointerId);updateVelocity(event);event.preventDefault();
+ });
+ velocityPane.addEventListener("pointermove",updateVelocity);
+ const finishVelocity=()=>{if(!velocityGesture)return;velocityGesture=null;const c=currentClip();if(c)renderPiano(c.clip);state("VELOCITY EDITED");};
+ velocityPane.addEventListener("pointerup",finishVelocity);
+ velocityPane.addEventListener("pointercancel",finishVelocity);
  // --- INICIO DEL FIX: edición de clips y Undo/Redo ---
  const history=createHistory(()=>tracks,data=>tracks.splice(0,tracks.length,...data));
  function checkpoint(){history.checkpoint();}
@@ -104,6 +189,13 @@ export function renderSequencer(){
    if(e.target.matches("input,select,textarea"))return;
    const keys={q:"arrow",w:"pencil",e:"eraser",r:"razor",t:"mute",y:"zoom",u:"hand"};
    const key=e.key.toLowerCase();
+   const editClip=currentClip();
+   if(!$(".r10-seq-edit").hidden&&editClip?.clip.kind==="notes"){
+     const notes=editClip.clip.notes,ids=selectedNoteIds.size?[...selectedNoteIds]:null;
+     if((e.key==="Backspace"||e.key==="Delete")&&ids){e.preventDefault();checkpoint();editClip.clip.notes=notes.filter(n=>!selectedNoteIds.has(n.id));selectedNoteIds.clear();renderPiano(editClip.clip);render();state("NOTES DELETED");return;}
+     if((e.ctrlKey||e.metaKey)&&key==="k"){e.preventDefault();checkpoint();quantizeNotes(notes,snap,ids);renderPiano(editClip.clip);state("NOTES QUANTIZED");return;}
+     if(ids&&["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();checkpoint();const selected=notes.filter(n=>selectedNoteIds.has(n.id));if(e.key==="ArrowUp")transposeNotes(selected,1);if(e.key==="ArrowDown")transposeNotes(selected,-1);if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const delta=(e.key==="ArrowLeft"?-1:1)*(snapBeatsFor(snap)||.25);for(const n of selected)moveNote(n,n.s+delta,n.n,"OFF");}renderPiano(editClip.clip);render();state("NOTES MOVED");return;}
+   }
    if((e.ctrlKey||e.metaKey)&&key==="z"){e.preventDefault();restoreHistory(e.shiftKey?"redo":"undo");return;}
    if((e.ctrlKey||e.metaKey)&&key==="y"){e.preventDefault();restoreHistory("redo");return;}
    if(key==="s"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();snap=snap==="OFF"?"1/16":"OFF";$("[data-snap]").value=snap;$("[data-edit-snap]").textContent=snap;state("SNAP "+snap);return;}
