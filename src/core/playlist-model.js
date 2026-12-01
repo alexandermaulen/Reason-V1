@@ -62,3 +62,27 @@ export function eraseClip(lane, clipId) {
   lane.clips = lane.clips.filter(clip => clip.id !== clipId);
   return lane.clips.length !== before;
 }
+
+export function createHistory(readState, writeState, limit = 80) {
+  const undoStack = [];
+  const redoStack = [];
+  return {
+    checkpoint() {
+      undoStack.push(JSON.stringify(readState()));
+      if (undoStack.length > limit) undoStack.shift();
+      redoStack.length = 0;
+    },
+    undo() {
+      if (!undoStack.length) return false;
+      redoStack.push(JSON.stringify(readState()));
+      writeState(JSON.parse(undoStack.pop()));
+      return true;
+    },
+    redo() {
+      if (!redoStack.length) return false;
+      undoStack.push(JSON.stringify(readState()));
+      writeState(JSON.parse(redoStack.pop()));
+      return true;
+    }
+  };
+}
