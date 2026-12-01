@@ -54,6 +54,12 @@ test("Razor splits a clip and preserves its total arrangement length", () => {
   assert.equal(right.id, "c2");
   assert.equal(right.notes[0].s, 1);
   assert.equal(splitClip(lane, "c1", 2.01, "c3"), null);
+
+  const crossingLane = { clips: [{ id: "cross", name: "Crossing", start: 0, length: 4, notes: [{ n: 60, s: 1, l: 2 }] }] };
+  const crossingRight = splitClip(crossingLane, "cross", 2, "cross-right");
+  assert.equal(crossingLane.clips[0].notes[0].l, 1);
+  assert.equal(crossingRight.notes[0].s, 0);
+  assert.equal(crossingRight.notes[0].l, 1);
 });
 
 test("Mute toggles on and off", () => {
