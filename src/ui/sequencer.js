@@ -81,7 +81,7 @@ export function renderSequencer(){
        lanesPane.setPointerCapture?.(e.pointerId);e.preventDefault();return;
      }
    }
-   if(row&&tool==="pencil"){
+   if(row&&tool==="pencil"&&!clipEl){
      const t=tracks.find(x=>x.lanes.some(l=>l.id===row.dataset.laneRow)),lane=t?.lanes.find(l=>l.id===row.dataset.laneRow);if(!lane)return;
      const rect=row.getBoundingClientRect(),x=laneBarFromPointer(e.clientX,rect.left,barW,zoom),start=snapBar(x);
      checkpoint();const c=createClip(lane,{id:"clip-"+next++,name:lane.name+" Clip",start,length:Math.max(snapBars()||1,snapBars()),kind:lane.kind||(t.type==="AUDIO"?"audio":t.type==="AUTOMATION"?"automation":"notes"),notes:[]});selectedTrack=t.id;selectedLane=lane.id;selectedClip=c.id;drawDrag={clip:c,originX:e.clientX,start};render();lanesPane.setPointerCapture?.(e.pointerId);e.preventDefault();return;
