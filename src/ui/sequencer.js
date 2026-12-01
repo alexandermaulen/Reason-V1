@@ -1,3 +1,5 @@
+import { snapBarsFor, snapBarFor, laneBarFromPointer } from "../core/playlist-model.js";
+
 const initialTracks = () => [
   {id:"track-kong",name:"KONG",type:"INSTRUMENT",color:"#8cae58",lanes:[{id:"lane-kong",name:"Notes",kind:"notes",clips:[{id:"clip-kong",name:"Drums 01",start:0,length:8,kind:"notes",notes:[{n:36,s:0,l:1},{n:42,s:1,l:1},{n:38,s:2,l:1},{n:42,s:3,l:1},{n:36,s:4,l:1},{n:42,s:5,l:1},{n:38,s:6,l:1},{n:42,s:7,l:1}]}]}]},
   {id:"track-thor",name:"THOR",type:"INSTRUMENT",color:"#6d9caf",lanes:[{id:"lane-thor",name:"Notes",kind:"notes",clips:[{id:"clip-thor",name:"Bass line",start:4,length:8,kind:"notes",notes:[{n:40,s:0,l:2},{n:43,s:2,l:2},{n:47,s:4,l:2},{n:45,s:6,l:2}]}]}]},
@@ -59,8 +61,8 @@ export function renderSequencer(){
    to.push(snapshot());const data=JSON.parse(from.pop());tracks.splice(0,tracks.length,...data);
    selectedTrack=tracks[0]?.id||null;selectedLane=tracks[0]?.lanes[0]?.id||null;selectedClip=null;render();state(direction.toUpperCase()+" · RESTORED");
  }
- const snapBars=()=>({ "1/4":.25,"1/8":.125,"1/16":.0625,"1/32":.03125,"OFF":0 }[snap]??.0625);
- const snapBar=value=>{const step=snapBars();return step?Math.max(0,Math.round(value/step)*step):Math.max(0,value);};
+ const snapBars=()=>snapBarsFor(snap);
+ const snapBar=value=>snapBarFor(value,snap);
  let clipDrag=null,drawDrag=null;
  const lanesPane=$(".r10-seq-lanes-scroll");
  lanesPane.addEventListener("pointerdown",e=>{
@@ -85,7 +87,7 @@ export function renderSequencer(){
    }
    if(row&&tool==="pencil"){
      const t=tracks.find(x=>x.lanes.some(l=>l.id===row.dataset.laneRow)),lane=t?.lanes.find(l=>l.id===row.dataset.laneRow);if(!lane)return;
-     const rect=row.getBoundingClientRect(),x=(e.clientX-rect.left+lanesPane.scrollLeft)/(barW*zoom),start=snapBar(x);
+     const rect=row.getBoundingClientRect(),x=laneBarFromPointer(e.clientX,rect.left,barW,zoom),start=snapBar(x);
      checkpoint();const c={id:"clip-"+next++,name:lane.name+" Clip",start,length:Math.max(snapBars()||1,snapBars()),kind:lane.kind||(t.type==="AUDIO"?"audio":t.type==="AUTOMATION"?"automation":"notes"),notes:[]};
      lane.clips.push(c);selectedTrack=t.id;selectedLane=lane.id;selectedClip=c.id;drawDrag={clip:c,originX:e.clientX,start};render();lanesPane.setPointerCapture?.(e.pointerId);e.preventDefault();return;
    }
