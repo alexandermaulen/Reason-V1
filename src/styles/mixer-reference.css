@@ -156,26 +156,6 @@
 #mixer-panel .r10-master-footer button{flex:1;min-width:0;padding:1px;font-size:5px;line-height:7px}
 #mixer-panel .r10-mixer-status{flex:0 0 14px;height:14px;padding:2px 4px;background:#202627;color:#b7c4b9;font:7px monospace}
 #mixer-panel [data-param]:focus-visible,#mixer-panel button:focus-visible{outline:2px solid #326b91;outline-offset:1px}
-@media(max-width:760px){
-  #mixer-panel .r10-mixer-columns{grid-template-columns:minmax(0,var(--channel-width,61%)) minmax(0,var(--master-width,39%))}
-  #mixer-panel .r10-master-compressor{flex-basis:15%;min-height:90px}
-  #mixer-panel .r10-master-sends{flex-basis:30%;min-height:170px}
-  #mixer-panel .r10-master-inserts{flex-basis:12%;min-height:80px}
-  #mixer-panel .r10-master-returns{flex-basis:18%;min-height:110px}
-  #mixer-panel .r10-master-output{flex-basis:21%;min-height:145px}
-  #mixer-panel .r10-send-row{grid-template-columns:9px 6px minmax(0,1fr) 18px 5px 17px;gap:1px}
-  #mixer-panel .r10-send-row .r10-knob{width:14px;height:14px}
-  #mixer-panel .r10-send-row .r10-knob-input{width:16px;height:16px}
-  #mixer-panel .r10-return-row{grid-template-columns:8px minmax(0,1fr) 19px 19px 5px 17px 10px}
-  #mixer-panel .r10-return-row .r10-knob{width:12px;height:12px}
-  #mixer-panel .r10-return-row .r10-knob-input{width:14px;height:14px}
-}
-@media(max-width:390px){
-  #mixer-panel .r10-master-comp-controls{gap:1px;padding:1px}
-  #mixer-panel .r10-master-comp-controls .r10-knob{width:14px;height:14px}
-  #mixer-panel .r10-return-row{grid-template-columns:7px minmax(0,1fr) 16px 16px 4px 15px 9px}
-  #mixer-panel .r10-send-row{grid-template-columns:8px 5px minmax(0,1fr) 15px 4px 15px}
-}
 
 /* Master section headers stay visible when global channel sections are hidden */
 #mixer-panel .r10-master-strip .is-content-hidden{overflow:hidden}
@@ -249,11 +229,6 @@
   padding:1px 0 2px;
 }
 
-/* Manual p.429: Master has no Input controls, but shows an empty slot when Input is globally visible. */
-#mixer-panel .r10-master-empty-input{flex:0 0 auto;min-height:0;background:#c5c8c7;border-bottom:1px solid #858b88}
-#mixer-panel .r10-master-empty-input .r10-section-heading{height:17px;min-height:17px}
-#mixer-panel .r10-master-empty-body{height:15px;background:#c5c8c7}
-#mixer-panel .r10-master-empty-input.is-content-hidden{display:none}
 #mixer-panel .r10-meter-mode{min-width:25px;height:14px;padding:0 2px;font:700 6px/10px Arial,sans-serif}
 #mixer-panel .r10-master-footer button{color:#171b19!important;background:linear-gradient(#f7f8f7,#c5cac7 55%,#e5e8e6)!important;text-shadow:none!important}
 #mixer-panel .r10-master-footer button[data-action="mute-all"],
