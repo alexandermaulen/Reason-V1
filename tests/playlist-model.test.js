@@ -28,3 +28,43 @@ test("Pencil pointer geometry rejects invalid dimensions", () => {
   assert.throws(() => laneBarFromPointer(10, 0, 0, 1), RangeError);
   assert.throws(() => laneBarFromPointer(10, 0, 112, 0), RangeError);
 });
+
+import { createClip, moveClip, splitClip, toggleClipMute, eraseClip } from "../src/core/playlist-model.js";
+
+test("Pencil creates a clip in the target lane", () => {
+  const lane = { clips: [] };
+  const clip = { id: "c1", start: 0, length: 1, kind: "notes" };
+  assert.equal(createClip(lane, clip), clip);
+  assert.deepEqual(lane.clips, [clip]);
+});
+
+test("Arrow movement applies the active Snap grid", () => {
+  const clip = { id: "c1", start: 0 };
+  assert.equal(moveClip(clip, 1.13, "1/8"), 1.125);
+  assert.equal(clip.start, 1.125);
+});
+
+test("Razor splits a clip and preserves its total arrangement length", () => {
+  const lane = { clips: [{ id: "c1", name: "Pattern", start: 2, length: 4, kind: "notes", notes: [{ n: 36, s: 0, l: 1 }, { n: 38, s: 3, l: 1 }] }] };
+  const right = splitClip(lane, "c1", 4, "c2");
+  assert.equal(lane.clips.length, 2);
+  assert.equal(lane.clips[0].length, 2);
+  assert.equal(right.start, 4);
+  assert.equal(right.length, 2);
+  assert.equal(right.id, "c2");
+  assert.equal(right.notes[0].s, 1);
+  assert.equal(splitClip(lane, "c1", 2.01, "c3"), null);
+});
+
+test("Mute toggles on and off", () => {
+  const clip = { id: "c1" };
+  assert.equal(toggleClipMute(clip), true);
+  assert.equal(toggleClipMute(clip), false);
+});
+
+test("Eraser removes only the requested clip", () => {
+  const lane = { clips: [{ id: "a" }, { id: "b" }] };
+  assert.equal(eraseClip(lane, "a"), true);
+  assert.deepEqual(lane.clips, [{ id: "b" }]);
+  assert.equal(eraseClip(lane, "missing"), false);
+});
