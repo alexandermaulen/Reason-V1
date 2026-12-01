@@ -97,3 +97,82 @@ export function createHistory(readState, writeState, limit = 80) {
     }
   };
 }
+
+// MIDI note positions are stored in quarter-note beats, not bars.
+export function snapBeatsFor(snap) {
+  return snapBarsFor(snap) * 4;
+}
+
+export function snapBeatFor(value, snap) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return 0;
+  const step = snapBeatsFor(snap);
+  return step ? Math.max(0, Math.round(numeric / step) * step) : Math.max(0, numeric);
+}
+
+export function createNote(clip, values, id) {
+  if (!clip || !Array.isArray(clip.notes) || !values || !id) {
+    throw new TypeError("A note clip, note values and id are required");
+  }
+  const note = {
+    id,
+    n: Math.max(0, Math.min(127, Math.round(Number(values.n)))),
+    s: Math.max(0, Number(values.s) || 0),
+    l: Math.max(snapBeatsFor("1/32"), Number(values.l) || snapBeatsFor("1/16")),
+    v: Math.max(1, Math.min(127, Math.round(Number(values.v) || 86)))
+  };
+  if (!Number.isFinite(note.n) || !Number.isFinite(note.s) || !Number.isFinite(note.l)) {
+    throw new TypeError("Invalid MIDI note values");
+  }
+  clip.notes.push(note);
+  return note;
+}
+
+export function moveNote(note, start, pitch, snap) {
+  if (!note) throw new TypeError("Note is required");
+  note.s = snapBeatFor(start, snap);
+  note.n = Math.max(0, Math.min(127, Math.round(Number(pitch))));
+  return note;
+}
+
+export function resizeNote(note, length, snap) {
+  if (!note) throw new TypeError("Note is required");
+  const step = snapBeatsFor(snap) || snapBeatsFor("1/32");
+  note.l = Math.max(step, snapBeatFor(length, snap));
+  return note.l;
+}
+
+export function setNoteVelocity(note, velocity) {
+  if (!note) throw new TypeError("Note is required");
+  note.v = Math.max(1, Math.min(127, Math.round(Number(velocity) || 1)));
+  return note.v;
+}
+
+export function quantizeNotes(notes, snap, ids = null) {
+  if (!Array.isArray(notes)) throw new TypeError("Notes must be an array");
+  const selected = ids ? new Set(ids) : null;
+  let changed = 0;
+  for (const note of notes) {
+    if (!selected || selected.has(note.id)) {
+      note.s = snapBeatFor(note.s, snap);
+      changed++;
+    }
+  }
+  return changed;
+}
+
+export function transposeNotes(notes, semitones, ids = null) {
+  if (!Array.isArray(notes)) throw new TypeError("Notes must be an array");
+  const delta = Math.round(Number(semitones));
+  if (!Number.isFinite(delta)) throw new TypeError("Invalid transpose interval");
+  const selected = ids ? new Set(ids) : null;
+  let changed = 0;
+  for (const note of notes) {
+    if (!selected || selected.has(note.id)) {
+      note.n = Math.max(0, Math.min(127, note.n + delta));
+      changed++;
+    }
+  }
+  return changed;
+}
+
