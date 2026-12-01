@@ -214,7 +214,6 @@ function renderMaster(config) {
     </div>`;
   return `
     <aside class="r10-master-strip" aria-label="Master Section">
-      <section class="r10-master-empty-input ${config.channel.sections.input.visibleByDefault ? "" : "is-content-hidden"}" data-master-section="input" data-section="input"><header class="r10-section-heading"><span>INPUT</span><i></i></header><div class="r10-master-empty-body" aria-hidden="true"></div></section>
       ${renderMasterCompressor(config)}
       <section class="r10-master-sends" data-master-section="fxSends" data-section="eq">
         <header class="r10-section-heading"><span>FX SEND</span><i></i></header>
