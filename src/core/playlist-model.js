@@ -63,6 +63,17 @@ export function splitClip(lane, clipId, cut, nextId) {
 
 
 /** Duplicate a clip to the end of its source, preserving its note/event data. */
+
+/** Resize a Playlist clip to the active musical snap, keeping a positive length. */
+export function resizeClip(clip, length, snap) {
+  if (!clip) throw new TypeError("Clip is required");
+  const step = snapBarsFor(snap) || snapBarsFor("1/32");
+  const value = Number(length);
+  if (!Number.isFinite(value)) throw new TypeError("Invalid clip length");
+  clip.length = Math.max(step, snapBarFor(value, snap));
+  return clip.length;
+}
+
 export function duplicateClip(lane, clipId, nextId) {
   const source = lane?.clips?.find(item => item.id === clipId);
   if (!source || !nextId) return null;
