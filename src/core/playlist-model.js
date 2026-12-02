@@ -169,8 +169,8 @@ export function quantizeNotes(notes, snap, ids = null) {
 export function toggleStep(clip, pitch, step) {
   if (!clip || !Array.isArray(clip.notes)) throw new TypeError("A note clip is required");
   const index = Number(step), midiPitch = Math.max(0, Math.min(127, Math.round(Number(pitch))));
-  if (!Number.isInteger(index) || index < 0 || index > 15 || !Number.isFinite(midiPitch)) {
-    throw new RangeError("Step must be between 0 and 15 and pitch must be MIDI");
+  if (!Number.isInteger(index) || index < 0 || index > 127 || !Number.isFinite(midiPitch)) {
+    throw new RangeError("Step must be between 0 and 127 and pitch must be MIDI");
   }
   const start = index / 4;
   const existing = clip.notes.findIndex(note => note.n === midiPitch && Math.abs(note.s - start) < 0.0001);
@@ -180,6 +180,20 @@ export function toggleStep(clip, pitch, step) {
   }
   clip.notes.push({ id: "step-" + midiPitch + "-" + index, n: midiPitch, s: start, l: 0.25, v: 100 });
   return true;
+}
+
+
+/** Set the velocity of an existing MIDI step without changing its position. */
+export function setStepVelocity(clip, pitch, step, velocity) {
+  if (!clip || !Array.isArray(clip.notes)) throw new TypeError("A note clip is required");
+  const index = Number(step), midiPitch = Math.max(0, Math.min(127, Math.round(Number(pitch))));
+  if (!Number.isInteger(index) || index < 0 || index > 127 || !Number.isFinite(midiPitch)) {
+    throw new RangeError("Step must be between 0 and 127 and pitch must be MIDI");
+  }
+  const note = clip.notes.find(item => item.n === midiPitch && Math.abs(item.s - index / 4) < 0.0001);
+  if (!note) return false;
+  note.v = Math.max(1, Math.min(127, Math.round(Number(velocity) || 1)));
+  return note.v;
 }
 
 export function transposeNotes(notes, semitones, ids = null) {
