@@ -29,7 +29,7 @@ test("Pencil pointer geometry rejects invalid dimensions", () => {
   assert.throws(() => laneBarFromPointer(10, 0, 112, 0), RangeError);
 });
 
-import { createClip, moveClip, splitClip, duplicateClip, toggleClipMute, eraseClip } from "../src/core/playlist-model.js";
+import { createClip, moveClip, resizeClip, splitClip, duplicateClip, toggleClipMute, eraseClip } from "../src/core/playlist-model.js";
 
 test("Pencil creates a clip in the target lane", () => {
   const lane = { clips: [] };
@@ -182,4 +182,11 @@ test("Duplicate copies a clip to the next available position with independent no
   copy.notes[0].v = 50;
   assert.equal(lane.clips[0].notes[0].v, 90);
   assert.equal(duplicateClip(lane, "missing", "other"), null);
+});
+
+test("Arrow resize changes clip length on the active snap and enforces a minimum", () => {
+  const clip = { id: "resize", length: 2 };
+  assert.equal(resizeClip(clip, 3.13, "1/8"), 3.125);
+  assert.equal(resizeClip(clip, 0, "1/16"), 0.0625);
+  assert.throws(() => resizeClip(clip, Number.NaN, "1/16"), TypeError);
 });
