@@ -29,7 +29,7 @@ test("Pencil pointer geometry rejects invalid dimensions", () => {
   assert.throws(() => laneBarFromPointer(10, 0, 112, 0), RangeError);
 });
 
-import { createClip, moveClip, splitClip, toggleClipMute, eraseClip } from "../src/core/playlist-model.js";
+import { createClip, moveClip, splitClip, duplicateClip, toggleClipMute, eraseClip } from "../src/core/playlist-model.js";
 
 test("Pencil creates a clip in the target lane", () => {
   const lane = { clips: [] };
@@ -169,4 +169,17 @@ test("Step velocity is editable and remains within MIDI 1–127", () => {
   assert.equal(setStepVelocity(clip, 36, 7, 200), 127);
   assert.equal(setStepVelocity(clip, 36, 7, 0), 1);
   assert.equal(setStepVelocity(clip, 38, 7, 90), false);
+});
+
+test("Duplicate copies a clip to the next available position with independent note data", () => {
+  const lane = { clips: [{ id: "source", name: "Pattern", start: 2, length: 4, kind: "notes", notes: [{ id: "n1", n: 36, s: 0, l: 0.25, v: 90 }] }] };
+  const copy = duplicateClip(lane, "source", "copy");
+  assert.equal(copy.id, "copy");
+  assert.equal(copy.name, "Pattern Copy");
+  assert.equal(copy.start, 6);
+  assert.equal(copy.length, 4);
+  assert.notEqual(copy.notes, lane.clips[0].notes);
+  copy.notes[0].v = 50;
+  assert.equal(lane.clips[0].notes[0].v, 90);
+  assert.equal(duplicateClip(lane, "missing", "other"), null);
 });
