@@ -7,7 +7,7 @@ const initialTracks = () => [
 ];
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function renderSequencer(){
- const tracks=initialTracks();let selectedTrack=tracks[0].id,selectedLane=tracks[0].lanes[0].id,selectedClip="clip-kong",tool="arrow",snap="1/16",zoom=1,next=1;const selectedNoteIds=new Set();
+ const tracks=initialTracks();let selectedTrack=tracks[0].id,selectedLane=tracks[0].lanes[0].id,selectedClip="clip-kong",tool="arrow",snap="1/16",zoom=1,next=1;const selectedClipIds=new Set(["clip-kong"]),selectedNoteIds=new Set();
  const root=document.createElement("div");root.className="r10-sequencer";
  root.innerHTML='<header class="r10-seq-head"><div class="r10-seq-title"><span class="r10-seq-mark">R</span><div><small>REASON 10 · SEQUENCER</small><h2>Sequencer</h2></div></div><div class="r10-seq-head-actions"><span data-seq-state>SONG VIEW</span><button data-action="add-track">＋ TRACK</button><button class="primary" data-action="edit">EDIT</button><button data-action="steps">STEPS</button><button data-action="inspector">INSPECTOR</button></div></header><div class="r10-seq-toolbar"><div class="r10-seq-tools"><button data-tool="arrow" class="active" title="Selection">↖</button><button data-tool="pencil" title="Pencil">✎</button><button data-tool="eraser" title="Eraser">⌫</button><button data-tool="razor" title="Razor">╱</button><button data-tool="mute" title="Mute">◩</button><button data-tool="zoom" title="Magnifying Glass">⌕</button><button data-tool="hand" title="Hand">✋</button></div><label>SNAP <select data-snap><option>1/4</option><option>1/8</option><option selected>1/16</option><option>1/32</option><option>OFF</option></select></label><button data-action="undo">↶ UNDO</button><button data-action="redo">↷ REDO</button><span class="spacer"></span><button data-zoom="-">−</button><output data-zoom-value>100%</output><button data-zoom="+">＋</button></div><div class="r10-seq-main"><aside class="r10-seq-tracklist"><header>TRACK LIST <button data-action="add-track">＋</button></header><div data-track-list></div></aside><section class="r10-seq-arrangement"><div class="r10-seq-ruler" data-ruler></div><div class="r10-seq-lanes-scroll"><div data-lanes></div></div><footer class="r10-seq-navigator"><span>SONG NAVIGATOR</span><div data-song-nav></div><span>1—32</span></footer></section><aside class="r10-seq-inspector"><header>INSPECTOR</header><div data-inspector></div></aside></div><footer class="r10-seq-foot"><span data-selection></span><span>SONG VIEW · 4/4 · 120 BPM</span><span>REASON V1</span></footer><section class="r10-seq-edit" hidden><header><div><small>EDIT MODE</small><strong data-edit-title>Note Editor</strong></div><button data-action="close-edit">CLOSE ×</button></header><div class="r10-seq-edit-tools"><strong>KEY EDIT</strong><span>SNAP <b data-edit-snap>1/16</b></span><button data-edit-action="quantize">QUANTIZE</button><span class="r10-seq-edit-hint">Drag empty grid to draw · drag note to move · drag right edge to resize</span></div><div class="r10-seq-piano-scroll"><div class="r10-seq-piano" data-piano></div></div><div class="r10-seq-velocity"><span>VELOCITY</span><div data-velocity></div></div></section><section class="r10-step-editor" hidden><header><div><small>REASON 10 · PATTERN EDIT</small><strong data-step-title>Drum Pattern</strong></div><span data-step-summary>16 STEPS · 1 BAR</span><button data-action="close-steps">CLOSE ×</button></header><div class="r10-step-toolbar"><span>STEP GRID</span><label>LENGTH <select data-step-bars><option value="1">1 BAR</option><option value="2">2 BARS</option><option value="4">4 BARS</option><option value="8">8 BARS</option></select></label><span>1/16 · 4/4</span><span>ADD · SELECT · TAP SELECTED AGAIN TO REMOVE</span></div><div class="r10-step-grid-wrap"><div class="r10-step-grid" data-step-grid></div></div><footer><span data-step-count>0 ACTIVE STEPS</span><label>VELOCITY <input data-step-velocity type="range" min="1" max="127" value="100" disabled><output data-step-velocity-value>—</output></label><span>SHARED MIDI PATTERN</span></footer></section>';
  root.tabIndex=0;
@@ -17,7 +17,7 @@ export function renderSequencer(){
  function render(){
   $("[data-track-list]").innerHTML=tracks.map(t=>'<div class="r10-seq-track '+(t.id===selectedTrack?"selected":"")+'" data-track="'+t.id+'" style="--track-color:'+t.color+'"><div class="r10-seq-track-main"><i></i><button data-action="select-track">'+esc(t.name)+'</button><small>'+t.type+'</small><span><button data-toggle="mute">M</button><button data-toggle="solo">S</button><button data-action="track-menu">⋯</button></span></div>'+t.lanes.map(l=>'<button class="r10-seq-lane '+(l.id===selectedLane?"selected":"")+'" data-lane="'+l.id+'">↳ '+esc(l.name)+'</button>').join("")+'</div>').join("");
   $("[data-lanes]").style.width=(32*barW*zoom)+"px";
-  $("[data-lanes]").innerHTML=tracks.map(t=>t.lanes.map(l=>'<div class="r10-seq-lane-row" data-lane-row="'+l.id+'" style="width:'+(32*barW*zoom)+'px;--track-color:'+t.color+'"><div class="r10-seq-grid">'+Array.from({length:32},(_,i)=>'<i style="width:'+(barW*zoom)+'px"></i>').join("")+'</div>'+l.clips.map(c=>'<button class="r10-seq-clip '+c.kind+' '+(c.id===selectedClip?"selected ":"")+(c.muted?"is-muted":"")+'" data-clip="'+c.id+'" style="left:'+(c.start*barW*zoom)+'px;width:'+(c.length*barW*zoom)+'px"><b>'+esc(c.name)+'</b>'+(c.kind==="audio"?'<span class="wave"></span>':'<span class="note-preview">'+(c.notes||[]).map(n=>'<i style="left:'+(n.s*12.5)+'%;width:'+(n.l*12.5)+'%"></i>').join("")+'</span>')+'</button>').join("")+'</div>').join("")).join("");
+  $("[data-lanes]").innerHTML=tracks.map(t=>t.lanes.map(l=>'<div class="r10-seq-lane-row" data-lane-row="'+l.id+'" style="width:'+(32*barW*zoom)+'px;--track-color:'+t.color+'"><div class="r10-seq-grid">'+Array.from({length:32},(_,i)=>'<i style="width:'+(barW*zoom)+'px"></i>').join("")+'</div>'+l.clips.map(c=>'<button class="r10-seq-clip '+c.kind+' '+(selectedClipIds.has(c.id)?"selected ":"")+(c.muted?"is-muted":"")+'" data-clip="'+c.id+'" style="left:'+(c.start*barW*zoom)+'px;width:'+(c.length*barW*zoom)+'px"><b>'+esc(c.name)+'</b>'+(c.kind==="audio"?'<span class="wave"></span>':'<span class="note-preview">'+(c.notes||[]).map(n=>'<i style="left:'+(n.s*12.5)+'%;width:'+(n.l*12.5)+'%"></i>').join("")+'</span>')+'</button>').join("")+'</div>').join("")).join("");
   $("[data-song-nav]").innerHTML=tracks.map(t=>'<i style="--track-color:'+t.color+'"></i>').join("");
   const c=currentClip(),t=currentTrack();
   if(c){$("[data-inspector]").innerHTML='<h3>'+esc(c.clip.name)+'</h3><small>CLIP · '+c.clip.kind.toUpperCase()+'</small><label>Name<input data-field="name" value="'+esc(c.clip.name)+'"></label><label>Start (bar)<input type="number" min="1" data-field="start" value="'+(c.clip.start+1)+'"></label><label>Length (bars)<input type="number" min="1" data-field="length" value="'+c.clip.length+'"></label><button data-action="duplicate-clip">DUPLICATE CLIP</button><button data-action="delete-clip">DELETE CLIP</button><button data-action="open-clip">OPEN IN EDIT MODE</button>';}
@@ -92,7 +92,16 @@ export function renderSequencer(){
   const action=b.dataset.action,te=b.closest("[data-track]");
   if(action==="steps"){openSteps();return;}
   if(action==="close-steps"){$(".r10-step-editor").hidden=true;state("SONG VIEW");return;}
-  if(b.dataset.clip){selectedClip=b.dataset.clip;const c=currentClip();selectedTrack=c.track.id;selectedLane=c.lane.id;render();return;}
+  if(b.dataset.clip){
+    const id=b.dataset.clip;
+    if(e.shiftKey){
+      if(selectedClipIds.has(id))selectedClipIds.delete(id);else selectedClipIds.add(id);
+      selectedClip=selectedClipIds.has(id)?id:([...selectedClipIds][0]||null);
+    }else if(!selectedClipIds.has(id)){selectedClipIds.clear();selectedClipIds.add(id);selectedClip=id;}
+    const c=selectedClip?getClip(selectedClip):null;
+    if(c){selectedTrack=c.track.id;selectedLane=c.lane.id;}
+    render();state(selectedClipIds.size>1?selectedClipIds.size+" CLIPS SELECTED":"CLIP SELECTED");return;
+  }
   if(b.dataset.lane){selectedLane=b.dataset.lane;selectedTrack=tracks.find(t=>t.lanes.some(l=>l.id===selectedLane)).id;selectedClip=null;render();return;}
   if(action==="select-track"&&te){selectedTrack=te.dataset.track;selectedLane=currentTrack().lanes[0].id;selectedClip=null;render();return;}
   if(b.dataset.toggle&&te){const t=getTrack(te.dataset.track);t[b.dataset.toggle]=!t[b.dataset.toggle];b.classList.toggle("on",t[b.dataset.toggle]);return;}
@@ -102,8 +111,8 @@ export function renderSequencer(){
   if(action==="add-track"){checkpoint();const type=(window.prompt("Track type: instrument, audio, automation","instrument")||"").toLowerCase();if(!["instrument","audio","automation"].includes(type)){state("TRACK NOT CREATED");return;}const id="track-"+next++,lane="lane-"+next++;const t={id,name:type.toUpperCase()+" "+(tracks.length+1),type:type.toUpperCase(),color:["#8cae58","#6d9caf","#c18a55","#a77cae"][tracks.length%4],lanes:[{id:lane,name:type==="audio"?"Audio":type==="automation"?"Volume":"Notes",clips:[]}]};tracks.push(t);selectedTrack=id;selectedLane=lane;selectedClip=null;render();state("TRACK CREATED");return;}
   if(action==="add-lane"){checkpoint();const t=currentTrack();if(!t)return;const id="lane-"+next++;t.lanes.push({id,name:"Lane "+(t.lanes.length+1),kind:t.type==="AUDIO"?"audio":t.type==="AUTOMATION"?"automation":"notes",clips:[]});selectedLane=id;render();return;}
   if(action==="delete-track"){checkpoint();if(tracks.length===1){state("KEEP AT LEAST ONE TRACK");return;}tracks.splice(tracks.findIndex(t=>t.id===selectedTrack),1);selectedTrack=tracks[0].id;selectedLane=tracks[0].lanes[0].id;selectedClip=null;render();return;}
-  if(action==="duplicate-clip"){const c=currentClip();if(!c)return;checkpoint();const copy=duplicateClip(c.lane,c.clip.id,"clip-"+next++);if(copy){selectedClip=copy.id;selectedTrack=c.track.id;selectedLane=c.lane.id;render();state("CLIP DUPLICATED");}return;}
-  if(action==="delete-clip"){checkpoint();const c=currentClip();if(c)eraseClip(c.lane,c.clip.id);selectedClip=null;render();return;}
+  if(action==="duplicate-clip"){const ids=selectedClipIds.size?[...selectedClipIds]:[selectedClip];if(!ids.length||!ids[0])return;checkpoint();const copies=[];for(const id of ids){const item=getClip(id);if(item){const copy=duplicateClip(item.lane,id,"clip-"+next++);if(copy)copies.push({copy,item});}}if(copies.length){selectedClipIds.clear();copies.forEach(x=>selectedClipIds.add(x.copy.id));selectedClip=copies[0].copy.id;selectedTrack=copies[0].item.track.id;selectedLane=copies[0].item.lane.id;render();state(copies.length>1?copies.length+" CLIPS DUPLICATED":"CLIP DUPLICATED");}return;}
+  if(action==="delete-clip"){const ids=selectedClipIds.size?[...selectedClipIds]:[selectedClip];checkpoint();for(const id of ids){const item=id&&getClip(id);if(item)eraseClip(item.lane,id);}selectedClipIds.clear();selectedClip=null;render();state("CLIPS DELETED");return;}
   if(action==="track-menu"){selectedTrack=te.dataset.track;selectedLane=currentTrack().lanes[0].id;selectedClip=null;render();return;}
   if(action==="inspector"){$(".r10-seq-inspector").classList.toggle("collapsed");return;}
   if(action==="undo"){restoreHistory("undo");return;} if(action==="redo"){restoreHistory("redo");return;}
@@ -201,7 +210,7 @@ export function renderSequencer(){
  function checkpoint(){history.checkpoint();}
  function restoreHistory(direction){
    if(!history[direction]()){state(direction==="undo"?"NOTHING TO UNDO":"NOTHING TO REDO");return;}
-   selectedTrack=tracks[0]?.id||null;selectedLane=tracks[0]?.lanes[0]?.id||null;selectedClip=null;render();state(direction.toUpperCase()+" · RESTORED");
+   selectedTrack=tracks[0]?.id||null;selectedLane=tracks[0]?.lanes[0]?.id||null;selectedClip=null;selectedClipIds.clear();render();state(direction.toUpperCase()+" · RESTORED");
  }
  const snapBars=()=>snapBarsFor(snap);
  const snapBar=value=>snapBarFor(value,snap);
@@ -226,8 +235,11 @@ export function renderSequencer(){
      }
      if(tool==="eraser"){checkpoint();eraseClip(found.lane,found.clip.id);selectedClip=null;render();state("CLIP DELETED");return;}
      if(tool==="arrow"){
+       if(e.shiftKey)return;
+       if(!selectedClipIds.has(found.clip.id)){selectedClipIds.clear();selectedClipIds.add(found.clip.id);}
        selectedClip=found.clip.id;selectedTrack=found.track.id;selectedLane=found.lane.id;render();
-       checkpoint();clipDrag={clip:found.clip,originX:e.clientX,start:found.clip.start,moved:false};
+       const moving=[...selectedClipIds].map(id=>getClip(id)).filter(Boolean).map(item=>({clip:item.clip,start:item.clip.start}));
+       checkpoint();clipDrag={clips:moving,originX:e.clientX,moved:false};
        lanesPane.setPointerCapture?.(e.pointerId);e.preventDefault();return;
      }
    }
@@ -239,7 +251,7 @@ export function renderSequencer(){
  });
  lanesPane.addEventListener("pointermove",e=>{
    if(clipResizeDrag){const dx=(e.clientX-clipResizeDrag.originX)/(barW*zoom);resizeClip(clipResizeDrag.clip,clipResizeDrag.length+dx,snap);const el=lanesPane.querySelector('[data-clip="'+clipResizeDrag.clip.id+'"]');if(el)el.style.width=(clipResizeDrag.clip.length*barW*zoom)+"px";}
-   if(clipDrag){const dx=(e.clientX-clipDrag.originX)/(barW*zoom);if(Math.abs(dx)>.01)clipDrag.moved=true;moveClip(clipDrag.clip,clipDrag.start+dx,snap);const el=lanesPane.querySelector('[data-clip="'+clipDrag.clip.id+'"]');if(el)el.style.left=(clipDrag.clip.start*barW*zoom)+"px";}
+   if(clipDrag){const dx=(e.clientX-clipDrag.originX)/(barW*zoom);if(Math.abs(dx)>.01)clipDrag.moved=true;for(const item of clipDrag.clips){moveClip(item.clip,item.start+dx,snap);const el=lanesPane.querySelector('[data-clip="'+item.clip.id+'"]');if(el)el.style.left=(item.clip.start*barW*zoom)+"px";}}
    if(drawDrag){const dx=(e.clientX-drawDrag.originX)/(barW*zoom),length=Math.max(snapBars()||1,snapBar(drawDrag.start+dx)-drawDrag.start);drawDrag.clip.length=length;const el=lanesPane.querySelector('[data-clip="'+drawDrag.clip.id+'"]');if(el)el.style.width=(length*barW*zoom)+"px";}
  });
  const finishPointer=()=>{
