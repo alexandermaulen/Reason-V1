@@ -61,6 +61,19 @@ export function splitClip(lane, clipId, cut, nextId) {
   return right;
 }
 
+
+/** Duplicate a clip to the end of its source, preserving its note/event data. */
+export function duplicateClip(lane, clipId, nextId) {
+  const source = lane?.clips?.find(item => item.id === clipId);
+  if (!source || !nextId) return null;
+  const copy = JSON.parse(JSON.stringify(source));
+  copy.id = nextId;
+  copy.name = source.name + " Copy";
+  copy.start = source.start + source.length;
+  lane.clips.push(copy);
+  return copy;
+}
+
 export function toggleClipMute(clip) {
   if (!clip) throw new TypeError("Clip is required");
   clip.muted = !clip.muted;
