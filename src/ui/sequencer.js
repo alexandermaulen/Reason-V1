@@ -102,8 +102,8 @@ export function renderSequencer(){
     if(c){selectedTrack=c.track.id;selectedLane=c.lane.id;}
     render();state(selectedClipIds.size>1?selectedClipIds.size+" CLIPS SELECTED":"CLIP SELECTED");return;
   }
-  if(b.dataset.lane){selectedLane=b.dataset.lane;selectedTrack=tracks.find(t=>t.lanes.some(l=>l.id===selectedLane)).id;selectedClip=null;render();return;}
-  if(action==="select-track"&&te){selectedTrack=te.dataset.track;selectedLane=currentTrack().lanes[0].id;selectedClip=null;render();return;}
+  if(b.dataset.lane){selectedLane=b.dataset.lane;selectedTrack=tracks.find(t=>t.lanes.some(l=>l.id===selectedLane)).id;selectedClip=null;selectedClipIds.clear();render();return;}
+  if(action==="select-track"&&te){selectedTrack=te.dataset.track;selectedLane=currentTrack().lanes[0].id;selectedClip=null;selectedClipIds.clear();render();return;}
   if(b.dataset.toggle&&te){const t=getTrack(te.dataset.track);t[b.dataset.toggle]=!t[b.dataset.toggle];b.classList.toggle("on",t[b.dataset.toggle]);return;}
   if(b.dataset.editAction==="quantize"){const c=currentClip();if(c?.clip.kind==="notes"){checkpoint();quantizeNotes(c.clip.notes,snap,selectedNoteIds.size?[...selectedNoteIds]:null);renderPiano(c.clip);state("NOTES QUANTIZED");}return;}
   if(action==="edit"||action==="open-clip"){selectedNoteIds.clear();openEdit();return;}
@@ -231,7 +231,7 @@ export function renderSequencer(){
        if(cut<=found.clip.start+.05||cut>=found.clip.start+found.clip.length-.05){state("CUT MUST BE INSIDE CLIP");return;}
        checkpoint();const right=splitClip(found.lane,found.clip.id,cut,"clip-"+next++);
        if(!right){state("CUT MUST BE INSIDE CLIP");return;}
-       selectedClip=right.id;render();state("CLIP SPLIT");return;
+       selectedClip=right.id;selectedClipIds.clear();selectedClipIds.add(right.id);render();state("CLIP SPLIT");return;
      }
      if(tool==="eraser"){checkpoint();eraseClip(found.lane,found.clip.id);selectedClip=null;render();state("CLIP DELETED");return;}
      if(tool==="arrow"){
@@ -246,7 +246,7 @@ export function renderSequencer(){
    if(row&&tool==="pencil"&&!clipEl){
      const t=tracks.find(x=>x.lanes.some(l=>l.id===row.dataset.laneRow)),lane=t?.lanes.find(l=>l.id===row.dataset.laneRow);if(!lane)return;
      const rect=row.getBoundingClientRect(),x=laneBarFromPointer(e.clientX,rect.left,barW,zoom),start=snapBar(x);
-     checkpoint();const c=createClip(lane,{id:"clip-"+next++,name:lane.name+" Clip",start,length:Math.max(snapBars()||1,snapBars()),kind:lane.kind||(t.type==="AUDIO"?"audio":t.type==="AUTOMATION"?"automation":"notes"),notes:[]});selectedTrack=t.id;selectedLane=lane.id;selectedClip=c.id;drawDrag={clip:c,originX:e.clientX,start};render();lanesPane.setPointerCapture?.(e.pointerId);e.preventDefault();return;
+     checkpoint();const c=createClip(lane,{id:"clip-"+next++,name:lane.name+" Clip",start,length:Math.max(snapBars()||1,snapBars()),kind:lane.kind||(t.type==="AUDIO"?"audio":t.type==="AUTOMATION"?"automation":"notes"),notes:[]});selectedTrack=t.id;selectedLane=lane.id;selectedClip=c.id;selectedClipIds.clear();selectedClipIds.add(c.id);drawDrag={clip:c,originX:e.clientX,start};render();lanesPane.setPointerCapture?.(e.pointerId);e.preventDefault();return;
    }
  });
  lanesPane.addEventListener("pointermove",e=>{
