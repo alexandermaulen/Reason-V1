@@ -60,3 +60,11 @@
 .r10-step-cell.active i{background:#e5f4d1;box-shadow:0 0 5px #d8f1b5}
 .r10-step-editor>footer{height:30px;flex:0 0 30px;display:flex;justify-content:space-between;align-items:center;padding:0 12px;background:#1b231e;color:#b9c9ad;font:8px monospace}
 @media(max-width:600px){.r10-step-editor{inset:84px 3px 27px}.r10-step-editor>header{min-height:44px;padding:0 7px;gap:6px}.r10-step-editor>header strong{font-size:10px}.r10-step-editor>header>span{display:none}.r10-step-toolbar{padding:8px;gap:5px;font-size:7px}.r10-step-grid-wrap{padding:8px 5px}.r10-step-grid{grid-template-columns:88px repeat(16,30px);grid-auto-rows:40px;min-width:0}.r10-step-row-label{font-size:8px;padding:0 5px}.r10-step-editor>footer{padding:0 7px;font-size:7px}}
+
+/* Multi-bar pattern length and per-step velocity selection */
+.r10-step-cell.selected{outline:2px solid #f0d98b;outline-offset:-2px;z-index:1}
+.r10-step-toolbar label{display:flex;align-items:center;gap:5px}
+.r10-step-toolbar select{font:8px monospace;padding:3px;background:#e0e4df;color:#202824;border:1px solid #6f786f}
+.r10-step-editor>footer label{display:flex;align-items:center;gap:7px}
+.r10-step-editor>footer input{width:105px;accent-color:#a8ca7d}
+.r10-step-editor>footer output{min-width:22px;text-align:right}
