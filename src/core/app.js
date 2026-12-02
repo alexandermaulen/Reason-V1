@@ -1,7 +1,7 @@
 import { renderBrowser } from "../ui/browser.js";
 import { renderRack } from "../ui/rack.js";
 import { renderMixer } from "../ui/mixer.js";
-import { renderSequencer, bindSequencer } from "../ui/sequencer.js";
+import { renderSequencer } from "../ui/sequencer.js";
 import { renderTransport } from "../ui/transport.js";
 import { bindWorkspaceNavigation } from "./workspace.js";
 import { reasonSpectrum } from "../audio/spectrum-engine.js";
@@ -9,7 +9,9 @@ import { reasonSpectrum } from "../audio/spectrum-engine.js";
 const mount = (id, renderer) => {
   const target = document.getElementById(id);
   if (!target) throw new Error(`Missing workspace region: #${id}`);
-  target.innerHTML = renderer();
+  const rendered = renderer();
+  if (rendered instanceof Node) target.replaceChildren(rendered);
+  else target.innerHTML = rendered;
 };
 
 function bindTransportDemo() {
@@ -317,7 +319,6 @@ async function boot() {
   bindWorkspaceNavigation();
   bindTransportDemo();
   bindMixerControls();
-  bindSequencer();
 }
 
 boot().catch(error => {
