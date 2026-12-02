@@ -161,6 +161,27 @@ export function quantizeNotes(notes, snap, ids = null) {
   return changed;
 }
 
+
+/**
+ * Toggle one of the 16 sixteenth-note steps in the first bar of a note clip.
+ * Step positions use quarter-note beats (four steps per beat).
+ */
+export function toggleStep(clip, pitch, step) {
+  if (!clip || !Array.isArray(clip.notes)) throw new TypeError("A note clip is required");
+  const index = Number(step), midiPitch = Math.max(0, Math.min(127, Math.round(Number(pitch))));
+  if (!Number.isInteger(index) || index < 0 || index > 15 || !Number.isFinite(midiPitch)) {
+    throw new RangeError("Step must be between 0 and 15 and pitch must be MIDI");
+  }
+  const start = index / 4;
+  const existing = clip.notes.findIndex(note => note.n === midiPitch && Math.abs(note.s - start) < 0.0001);
+  if (existing >= 0) {
+    clip.notes.splice(existing, 1);
+    return false;
+  }
+  clip.notes.push({ id: "step-" + midiPitch + "-" + index, n: midiPitch, s: start, l: 0.25, v: 100 });
+  return true;
+}
+
 export function transposeNotes(notes, semitones, ids = null) {
   if (!Array.isArray(notes)) throw new TypeError("Notes must be an array");
   const delta = Math.round(Number(semitones));
