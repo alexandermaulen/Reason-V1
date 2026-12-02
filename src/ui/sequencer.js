@@ -1,4 +1,4 @@
-import { snapBarsFor, snapBarFor, laneBarFromPointer, createClip, moveClip, splitClip, duplicateClip, toggleClipMute, eraseClip, createHistory, snapBeatsFor, snapBeatFor, createNote, moveNote, resizeNote, setNoteVelocity, quantizeNotes, transposeNotes, toggleStep, setStepVelocity } from "../core/playlist-model.js";
+import { snapBarsFor, snapBarFor, laneBarFromPointer, createClip, moveClip, resizeClip, splitClip, duplicateClip, toggleClipMute, eraseClip, createHistory, snapBeatsFor, snapBeatFor, createNote, moveNote, resizeNote, setNoteVelocity, quantizeNotes, transposeNotes, toggleStep, setStepVelocity } from "../core/playlist-model.js";
 
 const initialTracks = () => [
   {id:"track-kong",name:"KONG",type:"INSTRUMENT",color:"#8cae58",lanes:[{id:"lane-kong",name:"Notes",kind:"notes",clips:[{id:"clip-kong",name:"Drums 01",start:0,length:8,kind:"notes",notes:[{n:36,s:0,l:1},{n:42,s:1,l:1},{n:38,s:2,l:1},{n:42,s:3,l:1},{n:36,s:4,l:1},{n:42,s:5,l:1},{n:38,s:6,l:1},{n:42,s:7,l:1}]}]}]},
@@ -205,12 +205,17 @@ export function renderSequencer(){
  }
  const snapBars=()=>snapBarsFor(snap);
  const snapBar=value=>snapBarFor(value,snap);
- let clipDrag=null,drawDrag=null;
+ let clipDrag=null,drawDrag=null,clipResizeDrag=null;
  const lanesPane=$(".r10-seq-lanes-scroll");
  lanesPane.addEventListener("pointerdown",e=>{
    const clipEl=e.target.closest("[data-clip]"),row=e.target.closest("[data-lane-row]");
    if(clipEl){
      const found=getClip(clipEl.dataset.clip);if(!found)return;
+     if(e.target.closest(".r10-clip-resize-handle")&&tool==="arrow"){
+       selectedClip=found.clip.id;selectedTrack=found.track.id;selectedLane=found.lane.id;checkpoint();
+       clipResizeDrag={clip:found.clip,originX:e.clientX,length:found.clip.length};
+       lanesPane.setPointerCapture?.(e.pointerId);e.preventDefault();return;
+     }
      if(tool==="mute"){checkpoint();const muted=toggleClipMute(found.clip);render();state(muted?"CLIP MUTED":"CLIP UNMUTED");return;}
      if(tool==="razor"){
        const rect=clipEl.getBoundingClientRect(),local=(e.clientX-rect.left)/(barW*zoom),cut=snapBar(found.clip.start+local);
@@ -233,13 +238,15 @@ export function renderSequencer(){
    }
  });
  lanesPane.addEventListener("pointermove",e=>{
+   if(clipResizeDrag){const dx=(e.clientX-clipResizeDrag.originX)/(barW*zoom);resizeClip(clipResizeDrag.clip,clipResizeDrag.length+dx,snap);const el=lanesPane.querySelector('[data-clip="'+clipResizeDrag.clip.id+'"]');if(el)el.style.width=(clipResizeDrag.clip.length*barW*zoom)+"px";}
    if(clipDrag){const dx=(e.clientX-clipDrag.originX)/(barW*zoom);if(Math.abs(dx)>.01)clipDrag.moved=true;moveClip(clipDrag.clip,clipDrag.start+dx,snap);const el=lanesPane.querySelector('[data-clip="'+clipDrag.clip.id+'"]');if(el)el.style.left=(clipDrag.clip.start*barW*zoom)+"px";}
    if(drawDrag){const dx=(e.clientX-drawDrag.originX)/(barW*zoom),length=Math.max(snapBars()||1,snapBar(drawDrag.start+dx)-drawDrag.start);drawDrag.clip.length=length;const el=lanesPane.querySelector('[data-clip="'+drawDrag.clip.id+'"]');if(el)el.style.width=(length*barW*zoom)+"px";}
  });
  const finishPointer=()=>{
    if(clipDrag?.moved){render();state("CLIP MOVED");}
+   if(clipResizeDrag){render();state("CLIP RESIZED");}
    if(drawDrag){render();state("CLIP DRAWN");}
-   clipDrag=null;drawDrag=null;
+   clipDrag=null;drawDrag=null;clipResizeDrag=null;
  };
  lanesPane.addEventListener("pointerup",finishPointer);lanesPane.addEventListener("pointercancel",finishPointer);
  // Persistir una instantánea antes de las modificaciones numéricas del Inspector.
