@@ -93,7 +93,7 @@ test("Undo and Redo restore clip snapshots and new checkpoints clear Redo", () =
   assert.equal(history.redo(), false);
 });
 
-import { snapBeatsFor, snapBeatFor, createNote, moveNote, resizeNote, setNoteVelocity, quantizeNotes, transposeNotes, toggleStep } from "../src/core/playlist-model.js";
+import { snapBeatsFor, snapBeatFor, createNote, moveNote, resizeNote, setNoteVelocity, quantizeNotes, transposeNotes, toggleStep, setStepVelocity } from "../src/core/playlist-model.js";
 
 test("MIDI snap converts Reason note divisions into quarter-note beats", () => {
   assert.equal(snapBeatsFor("1/4"), 1);
@@ -154,7 +154,19 @@ test("Step Sequencer toggles sixteenth steps into the shared MIDI note clip", ()
 
 test("Step Sequencer rejects invalid steps without changing the pattern", () => {
   const clip = { notes: [] };
-  assert.throws(() => toggleStep(clip, 36, 16), RangeError);
+  assert.equal(toggleStep(clip, 36, 16), true);
+  assert.equal(clip.notes[0].s, 4);
+  assert.throws(() => toggleStep(clip, 36, 128), RangeError);
   assert.throws(() => toggleStep(null, 36, 0), TypeError);
   assert.equal(clip.notes.length, 0);
+});
+
+test("Step velocity is editable and remains within MIDI 1–127", () => {
+  const clip = { notes: [] };
+  toggleStep(clip, 36, 7);
+  assert.equal(setStepVelocity(clip, 36, 7, 63), 63);
+  assert.equal(clip.notes[0].v, 63);
+  assert.equal(setStepVelocity(clip, 36, 7, 200), 127);
+  assert.equal(setStepVelocity(clip, 36, 7, 0), 1);
+  assert.equal(setStepVelocity(clip, 38, 7, 90), false);
 });
