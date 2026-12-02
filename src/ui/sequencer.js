@@ -55,6 +55,7 @@ export function renderSequencer(){
  function openSteps(){
    const c=currentClip();
    if(!c||c.clip.kind!=="notes"){state("SELECT A MIDI NOTE CLIP");return;}
+   selectedStep=null;
    $(".r10-seq-edit").hidden=true;
    $(".r10-step-editor").hidden=false;
    renderSteps(c.clip);
