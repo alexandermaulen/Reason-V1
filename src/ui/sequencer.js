@@ -1,3 +1,4 @@
+import { loadSequencerTracks, saveSequencerTracks } from "../core/sequencer-store.js";
 import { snapBarsFor, snapBarFor, laneBarFromPointer, createClip, moveClip, resizeClip, splitClip, duplicateClip, toggleClipMute, eraseClip, createHistory, snapBeatsFor, snapBeatFor, createNote, moveNote, resizeNote, setNoteVelocity, quantizeNotes, transposeNotes, toggleStep, setStepVelocity } from "../core/playlist-model.js";
 
 const initialTracks = () => [
@@ -7,7 +8,9 @@ const initialTracks = () => [
 ];
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function renderSequencer(){
- const tracks=initialTracks();let selectedTrack=tracks[0].id,selectedLane=tracks[0].lanes[0].id,selectedClip="clip-kong",tool="arrow",snap="1/16",zoom=1,next=1;const selectedClipIds=new Set(["clip-kong"]),selectedNoteIds=new Set();
+ const storage=(()=>{try{return window.localStorage;}catch{return null;}})();
+ const tracks=loadSequencerTracks(storage,initialTracks);
+ const persist=()=>saveSequencerTracks(tracks,storage);let selectedTrack=tracks[0].id,selectedLane=tracks[0].lanes[0].id,selectedClip="clip-kong",tool="arrow",snap="1/16",zoom=1,next=1;const selectedClipIds=new Set(["clip-kong"]),selectedNoteIds=new Set();
  const root=document.createElement("div");root.className="r10-sequencer";
  root.innerHTML='<header class="r10-seq-head"><div class="r10-seq-title"><span class="r10-seq-mark">R</span><div><small>REASON 10 · SEQUENCER</small><h2>Sequencer</h2></div></div><div class="r10-seq-head-actions"><span data-seq-state>SONG VIEW</span><button data-action="add-track">＋ TRACK</button><button class="primary" data-action="edit">EDIT</button><button data-action="steps">STEPS</button><button data-action="inspector">INSPECTOR</button></div></header><div class="r10-seq-toolbar"><div class="r10-seq-tools"><button data-tool="arrow" class="active" title="Selection">↖</button><button data-tool="pencil" title="Pencil">✎</button><button data-tool="eraser" title="Eraser">⌫</button><button data-tool="razor" title="Razor">╱</button><button data-tool="mute" title="Mute">◩</button><button data-tool="zoom" title="Magnifying Glass">⌕</button><button data-tool="hand" title="Hand">✋</button></div><label>SNAP <select data-snap><option>1/4</option><option>1/8</option><option selected>1/16</option><option>1/32</option><option>OFF</option></select></label><button data-action="undo">↶ UNDO</button><button data-action="redo">↷ REDO</button><span class="spacer"></span><button data-zoom="-">−</button><output data-zoom-value>100%</output><button data-zoom="+">＋</button></div><div class="r10-seq-main"><aside class="r10-seq-tracklist"><header>TRACK LIST <button data-action="add-track">＋</button></header><div data-track-list></div></aside><section class="r10-seq-arrangement"><div class="r10-seq-ruler" data-ruler></div><div class="r10-seq-lanes-scroll"><div data-lanes></div></div><footer class="r10-seq-navigator"><span>SONG NAVIGATOR</span><div data-song-nav></div><span>1—32</span></footer></section><aside class="r10-seq-inspector"><header>INSPECTOR</header><div data-inspector></div></aside></div><footer class="r10-seq-foot"><span data-selection></span><span>SONG VIEW · 4/4 · 120 BPM</span><span>REASON V1</span></footer><section class="r10-seq-edit" hidden><header><div><small>EDIT MODE</small><strong data-edit-title>Note Editor</strong></div><button data-action="close-edit">CLOSE ×</button></header><div class="r10-seq-edit-tools"><strong>KEY EDIT</strong><span>SNAP <b data-edit-snap>1/16</b></span><button data-edit-action="quantize">QUANTIZE</button><span class="r10-seq-edit-hint">Drag empty grid to draw · drag note to move · drag right edge to resize</span></div><div class="r10-seq-piano-scroll"><div class="r10-seq-piano" data-piano></div></div><div class="r10-seq-velocity"><span>VELOCITY</span><div data-velocity></div></div></section><section class="r10-step-editor" hidden><header><div><small>REASON 10 · PATTERN EDIT</small><strong data-step-title>Drum Pattern</strong></div><span data-step-summary>16 STEPS · 1 BAR</span><button data-action="close-steps">CLOSE ×</button></header><div class="r10-step-toolbar"><span>STEP GRID</span><label>LENGTH <select data-step-bars><option value="1">1 BAR</option><option value="2">2 BARS</option><option value="4">4 BARS</option><option value="8">8 BARS</option></select></label><span>1/16 · 4/4</span><span>ADD · SELECT · TAP SELECTED AGAIN TO REMOVE</span></div><div class="r10-step-grid-wrap"><div class="r10-step-grid" data-step-grid></div></div><footer><span data-step-count>0 ACTIVE STEPS</span><label>VELOCITY <input data-step-velocity type="range" min="1" max="127" value="100" disabled><output data-step-velocity-value>—</output></label><span>SHARED MIDI PATTERN</span></footer></section>';
  root.tabIndex=0;
@@ -24,6 +27,7 @@ export function renderSequencer(){
   else if(t){$("[data-inspector]").innerHTML='<h3>'+esc(t.name)+'</h3><small>TRACK · '+t.type+'</small><label>Name<input data-field="track-name" value="'+esc(t.name)+'"></label><button data-action="add-lane">＋ ADD LANE</button><button data-action="delete-track">DELETE TRACK</button><p>'+t.lanes.length+' lane(s)</p>';}
   else {$("[data-inspector]").textContent="Select a track or clip.";}
   $("[data-selection]").textContent=c?c.track.name+" / "+c.clip.name:(t?t.name:"No selection");
+  persist();
  }
 
  let selectedStep=null;
@@ -74,6 +78,7 @@ export function renderSequencer(){
   grid.innerHTML='<div class="key-labels">'+labels+'</div><div class="note-grid" style="width:'+width+'px;height:'+(rows*15)+'px">'+noteMarkup+'</div>';
   const velocity=$("[data-velocity]");
   velocity.innerHTML=(c.notes||[]).map(n=>'<button class="r10-midi-velocity '+(selectedNoteIds.has(n.id)?"selected":"")+'" data-velocity-note="'+esc(n.id)+'" title="Velocity '+(n.v||86)+'"><i style="height:'+((n.v||86)/127*100)+'%"></i></button>').join("");
+  persist();
  }
  root.addEventListener("pointerdown",e=>{if(!e.target.closest("input,select,textarea,button")){try{root.focus({preventScroll:true});}catch{root.focus();}}},{capture:true});
  root.addEventListener("click",e=>{
