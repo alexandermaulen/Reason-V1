@@ -152,13 +152,13 @@ test("Step Sequencer toggles sixteenth steps into the shared MIDI note clip", ()
   assert.equal(clip.notes[0].n, 42);
 });
 
-test("Step Sequencer rejects invalid steps without changing the pattern", () => {
+test("Step Sequencer supports up to 128 steps and rejects out-of-range values", () => {
   const clip = { notes: [] };
   assert.equal(toggleStep(clip, 36, 16), true);
   assert.equal(clip.notes[0].s, 4);
   assert.throws(() => toggleStep(clip, 36, 128), RangeError);
   assert.throws(() => toggleStep(null, 36, 0), TypeError);
-  assert.equal(clip.notes.length, 0);
+  assert.equal(clip.notes.length, 1);
 });
 
 test("Step velocity is editable and remains within MIDI 1–127", () => {
