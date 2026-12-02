@@ -9,7 +9,9 @@ import { reasonSpectrum } from "../audio/spectrum-engine.js";
 const mount = (id, renderer) => {
   const target = document.getElementById(id);
   if (!target) throw new Error(`Missing workspace region: #${id}`);
-  target.innerHTML = renderer();
+  const rendered = renderer();
+  if (rendered instanceof Node) target.replaceChildren(rendered);
+  else target.innerHTML = rendered;
 };
 
 function bindTransportDemo() {
