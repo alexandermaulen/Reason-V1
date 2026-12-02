@@ -1,4 +1,4 @@
-import { snapBarsFor, snapBarFor, laneBarFromPointer, createClip, moveClip, splitClip, toggleClipMute, eraseClip, createHistory, snapBeatsFor, snapBeatFor, createNote, moveNote, resizeNote, setNoteVelocity, quantizeNotes, transposeNotes, toggleStep } from "../core/playlist-model.js";
+import { snapBarsFor, snapBarFor, laneBarFromPointer, createClip, moveClip, splitClip, toggleClipMute, eraseClip, createHistory, snapBeatsFor, snapBeatFor, createNote, moveNote, resizeNote, setNoteVelocity, quantizeNotes, transposeNotes, toggleStep, setStepVelocity } from "../core/playlist-model.js";
 
 const initialTracks = () => [
   {id:"track-kong",name:"KONG",type:"INSTRUMENT",color:"#8cae58",lanes:[{id:"lane-kong",name:"Notes",kind:"notes",clips:[{id:"clip-kong",name:"Drums 01",start:0,length:8,kind:"notes",notes:[{n:36,s:0,l:1},{n:42,s:1,l:1},{n:38,s:2,l:1},{n:42,s:3,l:1},{n:36,s:4,l:1},{n:42,s:5,l:1},{n:38,s:6,l:1},{n:42,s:7,l:1}]}]}]},
@@ -9,7 +9,7 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 export function renderSequencer(){
  const tracks=initialTracks();let selectedTrack=tracks[0].id,selectedLane=tracks[0].lanes[0].id,selectedClip="clip-kong",tool="arrow",snap="1/16",zoom=1,next=1;const selectedNoteIds=new Set();
  const root=document.createElement("div");root.className="r10-sequencer";
- root.innerHTML='<header class="r10-seq-head"><div class="r10-seq-title"><span class="r10-seq-mark">R</span><div><small>REASON 10 · SEQUENCER</small><h2>Sequencer</h2></div></div><div class="r10-seq-head-actions"><span data-seq-state>SONG VIEW</span><button data-action="add-track">＋ TRACK</button><button class="primary" data-action="edit">EDIT</button><button data-action="steps">STEPS</button><button data-action="inspector">INSPECTOR</button></div></header><div class="r10-seq-toolbar"><div class="r10-seq-tools"><button data-tool="arrow" class="active" title="Selection">↖</button><button data-tool="pencil" title="Pencil">✎</button><button data-tool="eraser" title="Eraser">⌫</button><button data-tool="razor" title="Razor">╱</button><button data-tool="mute" title="Mute">◩</button><button data-tool="zoom" title="Magnifying Glass">⌕</button><button data-tool="hand" title="Hand">✋</button></div><label>SNAP <select data-snap><option>1/4</option><option>1/8</option><option selected>1/16</option><option>1/32</option><option>OFF</option></select></label><button data-action="undo">↶ UNDO</button><button data-action="redo">↷ REDO</button><span class="spacer"></span><button data-zoom="-">−</button><output data-zoom-value>100%</output><button data-zoom="+">＋</button></div><div class="r10-seq-main"><aside class="r10-seq-tracklist"><header>TRACK LIST <button data-action="add-track">＋</button></header><div data-track-list></div></aside><section class="r10-seq-arrangement"><div class="r10-seq-ruler" data-ruler></div><div class="r10-seq-lanes-scroll"><div data-lanes></div></div><footer class="r10-seq-navigator"><span>SONG NAVIGATOR</span><div data-song-nav></div><span>1—32</span></footer></section><aside class="r10-seq-inspector"><header>INSPECTOR</header><div data-inspector></div></aside></div><footer class="r10-seq-foot"><span data-selection></span><span>SONG VIEW · 4/4 · 120 BPM</span><span>REASON V1</span></footer><section class="r10-seq-edit" hidden><header><div><small>EDIT MODE</small><strong data-edit-title>Note Editor</strong></div><button data-action="close-edit">CLOSE ×</button></header><div class="r10-seq-edit-tools"><strong>KEY EDIT</strong><span>SNAP <b data-edit-snap>1/16</b></span><button data-edit-action="quantize">QUANTIZE</button><span class="r10-seq-edit-hint">Drag empty grid to draw · drag note to move · drag right edge to resize</span></div><div class="r10-seq-piano-scroll"><div class="r10-seq-piano" data-piano></div></div><div class="r10-seq-velocity"><span>VELOCITY</span><div data-velocity></div></div></section><section class="r10-step-editor" hidden><header><div><small>REASON 10 · PATTERN EDIT</small><strong data-step-title>Drum Pattern</strong></div><span>16 STEPS · 1 BAR</span><button data-action="close-steps">CLOSE ×</button></header><div class="r10-step-toolbar"><span>STEP GRID</span><span>1/16 · 4/4</span><span>CLICK A CELL TO TOGGLE</span></div><div class="r10-step-grid-wrap"><div class="r10-step-grid" data-step-grid></div></div><footer><span data-step-count>0 ACTIVE STEPS</span><span>SHARED MIDI PATTERN</span></footer></section>';
+ root.innerHTML='<header class="r10-seq-head"><div class="r10-seq-title"><span class="r10-seq-mark">R</span><div><small>REASON 10 · SEQUENCER</small><h2>Sequencer</h2></div></div><div class="r10-seq-head-actions"><span data-seq-state>SONG VIEW</span><button data-action="add-track">＋ TRACK</button><button class="primary" data-action="edit">EDIT</button><button data-action="steps">STEPS</button><button data-action="inspector">INSPECTOR</button></div></header><div class="r10-seq-toolbar"><div class="r10-seq-tools"><button data-tool="arrow" class="active" title="Selection">↖</button><button data-tool="pencil" title="Pencil">✎</button><button data-tool="eraser" title="Eraser">⌫</button><button data-tool="razor" title="Razor">╱</button><button data-tool="mute" title="Mute">◩</button><button data-tool="zoom" title="Magnifying Glass">⌕</button><button data-tool="hand" title="Hand">✋</button></div><label>SNAP <select data-snap><option>1/4</option><option>1/8</option><option selected>1/16</option><option>1/32</option><option>OFF</option></select></label><button data-action="undo">↶ UNDO</button><button data-action="redo">↷ REDO</button><span class="spacer"></span><button data-zoom="-">−</button><output data-zoom-value>100%</output><button data-zoom="+">＋</button></div><div class="r10-seq-main"><aside class="r10-seq-tracklist"><header>TRACK LIST <button data-action="add-track">＋</button></header><div data-track-list></div></aside><section class="r10-seq-arrangement"><div class="r10-seq-ruler" data-ruler></div><div class="r10-seq-lanes-scroll"><div data-lanes></div></div><footer class="r10-seq-navigator"><span>SONG NAVIGATOR</span><div data-song-nav></div><span>1—32</span></footer></section><aside class="r10-seq-inspector"><header>INSPECTOR</header><div data-inspector></div></aside></div><footer class="r10-seq-foot"><span data-selection></span><span>SONG VIEW · 4/4 · 120 BPM</span><span>REASON V1</span></footer><section class="r10-seq-edit" hidden><header><div><small>EDIT MODE</small><strong data-edit-title>Note Editor</strong></div><button data-action="close-edit">CLOSE ×</button></header><div class="r10-seq-edit-tools"><strong>KEY EDIT</strong><span>SNAP <b data-edit-snap>1/16</b></span><button data-edit-action="quantize">QUANTIZE</button><span class="r10-seq-edit-hint">Drag empty grid to draw · drag note to move · drag right edge to resize</span></div><div class="r10-seq-piano-scroll"><div class="r10-seq-piano" data-piano></div></div><div class="r10-seq-velocity"><span>VELOCITY</span><div data-velocity></div></div></section><section class="r10-step-editor" hidden><header><div><small>REASON 10 · PATTERN EDIT</small><strong data-step-title>Drum Pattern</strong></div><span data-step-summary>16 STEPS · 1 BAR</span><button data-action="close-steps">CLOSE ×</button></header><div class="r10-step-toolbar"><span>STEP GRID</span><label>LENGTH <select data-step-bars><option value="1">1 BAR</option><option value="2">2 BARS</option><option value="4">4 BARS</option><option value="8">8 BARS</option></select></label><span>1/16 · 4/4</span><span>ADD · SELECT · TAP SELECTED AGAIN TO REMOVE</span></div><div class="r10-step-grid-wrap"><div class="r10-step-grid" data-step-grid></div></div><footer><span data-step-count>0 ACTIVE STEPS</span><label>VELOCITY <input data-step-velocity type="range" min="1" max="127" value="100" disabled><output data-step-velocity-value>—</output></label><span>SHARED MIDI PATTERN</span></footer></section>';
  root.tabIndex=0;
  const $=s=>root.querySelector(s),getTrack=id=>tracks.find(t=>t.id===id),getClip=id=>tracks.flatMap(t=>t.lanes.flatMap(l=>l.clips.map(c=>({clip:c,lane:l,track:t})))).find(x=>x.clip.id===id),currentClip=()=>getClip(selectedClip),currentTrack=()=>getTrack(selectedTrack),barW=112;
  function state(s){$("[data-seq-state]").textContent=s;}
@@ -26,17 +26,31 @@ export function renderSequencer(){
   $("[data-selection]").textContent=c?c.track.name+" / "+c.clip.name:(t?t.name:"No selection");
  }
 
- const stepRows=[{pitch:36,label:"KICK"},{pitch:38,label:"SNARE"},{pitch:42,label:"CLOSED HAT"},{pitch:46,label:"OPEN HAT"}];
+ let selectedStep=null;
+ const drumLabels={36:"KICK · C2",38:"SNARE · D2",40:"E2",42:"CLOSED HAT · F♯2",43:"G2",45:"A2",46:"OPEN HAT · A♯2",47:"B2"};
+ const pitchLabel=p=>drumLabels[p]||(["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"][p%12]+(Math.floor(p/12)-1));
  function renderSteps(clip){
    const grid=$("[data-step-grid]");
-   grid.innerHTML='<div class="r10-step-corner">DRUM</div>'+Array.from({length:16},(_,i)=>'<div class="r10-step-number '+(i%4===0?"beat-start":"")+'">'+(i+1)+'</div>').join("")+
-    stepRows.map(row=>'<div class="r10-step-row-label"><i></i>'+row.label+'</div>'+Array.from({length:16},(_,i)=>{
-      const active=(clip.notes||[]).some(n=>n.n===row.pitch&&Math.abs(n.s-i/4)<0.0001);
-      return '<button class="r10-step-cell '+(active?"active ":"")+(i%4===0?"beat-start":"")+'" data-step-cell="'+i+'" data-step-pitch="'+row.pitch+'" aria-label="'+row.label+' step '+(i+1)+'" aria-pressed="'+active+'"><i></i></button>';
+   const bars=Math.max(1,Math.min(8,Number(clip.stepBars||clip.length||1)));
+   const steps=bars*16;
+   const pitches=[...new Set([36,38,42,46,...(clip.notes||[]).map(n=>n.n)])].filter(p=>Number.isInteger(p)&&p>=0&&p<=127).sort((a,b)=>b-a);
+   grid.style.gridTemplateColumns="112px repeat("+steps+",30px)";
+   grid.style.minWidth=(112+steps*33)+"px";
+   grid.innerHTML='<div class="r10-step-corner">NOTE / DRUM</div>'+Array.from({length:steps},(_,i)=>'<div class="r10-step-number '+(i%4===0?"beat-start":"")+'">'+(i+1)+'</div>').join("")+
+    pitches.map(pitch=>'<div class="r10-step-row-label"><i></i>'+pitchLabel(pitch)+'</div>'+Array.from({length:steps},(_,i)=>{
+      const note=(clip.notes||[]).find(n=>n.n===pitch&&Math.abs(n.s-i/4)<0.0001);
+      const active=!!note,selected=selectedStep?.pitch===pitch&&selectedStep?.step===i;
+      return '<button class="r10-step-cell '+(active?"active ":"")+(selected?"selected ":"")+(i%4===0?"beat-start":"")+'" data-step-cell="'+i+'" data-step-pitch="'+pitch+'" aria-label="'+pitchLabel(pitch)+' step '+(i+1)+'" aria-pressed="'+active+'"><i></i></button>';
     }).join("")).join("");
-   const count=stepRows.reduce((sum,row)=>sum+Array.from({length:16},(_,i)=>(clip.notes||[]).some(n=>n.n===row.pitch&&Math.abs(n.s-i/4)<0.0001)?1:0).reduce((a,b)=>a+b,0),0);
+   const count=(clip.notes||[]).filter(n=>pitches.includes(n.n)&&n.s>=0&&n.s<bars*4).length;
+   const selected=(clip.notes||[]).find(n=>selectedStep&&n.n===selectedStep.pitch&&Math.abs(n.s-selectedStep.step/4)<0.0001);
    $("[data-step-count]").textContent=count+" ACTIVE STEPS";
    $("[data-step-title]").textContent=clip.name+" · STEP EDIT";
+   $("[data-step-summary]").textContent=steps+" STEPS · "+bars+(bars===1?" BAR":" BARS");
+   $("[data-step-bars]").value=String(bars);
+   $("[data-step-velocity]").disabled=!selected;
+   $("[data-step-velocity]").value=String(selected?.v||100);
+   $("[data-step-velocity-value]").textContent=selected?String(selected.v||100):"—";
  }
  function openSteps(){
    const c=currentClip();
@@ -65,7 +79,12 @@ export function renderSequencer(){
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.stepCell!==undefined){
     const c=currentClip();if(!c||c.clip.kind!=="notes")return;
-    checkpoint();toggleStep(c.clip,Number(b.dataset.stepPitch),Number(b.dataset.stepCell));
+    const pitch=Number(b.dataset.stepPitch),step=Number(b.dataset.stepCell);
+    const existing=c.clip.notes.find(n=>n.n===pitch&&Math.abs(n.s-step/4)<0.0001);
+    checkpoint();
+    if(existing&&selectedStep?.pitch===pitch&&selectedStep?.step===step){toggleStep(c.clip,pitch,step);selectedStep=null;}
+    else if(existing){selectedStep={pitch,step};}
+    else {toggleStep(c.clip,pitch,step);selectedStep={pitch,step};}
     renderSteps(c.clip);renderPiano(c.clip);render();state("STEP UPDATED");return;
   }
   if(b.dataset.tool){tool=b.dataset.tool;root.querySelectorAll("[data-tool]").forEach(x=>x.classList.toggle("active",x===b));state(tool.toUpperCase()+" TOOL");return;}
@@ -88,7 +107,18 @@ export function renderSequencer(){
   if(action==="undo"){restoreHistory("undo");return;} if(action==="redo"){restoreHistory("redo");return;}
   if(b.dataset.zoom){zoom=Math.max(.5,Math.min(2,zoom+(b.dataset.zoom==="+"?.125:-.125)));$("[data-zoom-value]").textContent=Math.round(zoom*100)+"%";renderRuler();render();return;}
  });
- root.addEventListener("change",e=>{if(e.target.matches("[data-snap]")){snap=e.target.value;state("SNAP "+snap);return;}const f=e.target.dataset.field,c=currentClip(),t=currentTrack();if(f==="name"&&c)c.clip.name=e.target.value;if(f==="start"&&c)c.clip.start=Math.max(0,Number(e.target.value)-1);if(f==="length"&&c)c.clip.length=Math.max(1,Number(e.target.value));if(f==="track-name"&&t)t.name=e.target.value;render();});
+ root.addEventListener("change",e=>{
+  if(e.target.matches("[data-step-bars]")){
+    const c=currentClip();if(!c||c.clip.kind!=="notes")return;
+    checkpoint();c.clip.stepBars=Number(e.target.value);c.clip.length=Number(e.target.value);selectedStep=null;
+    renderSteps(c.clip);renderPiano(c.clip);render();state("PATTERN LENGTH UPDATED");return;
+  }
+  if(e.target.matches("[data-step-velocity]")){
+    const c=currentClip();if(!c||!selectedStep)return;
+    checkpoint();setStepVelocity(c.clip,selectedStep.pitch,selectedStep.step,e.target.value);
+    renderSteps(c.clip);renderPiano(c.clip);state("STEP VELOCITY UPDATED");return;
+  }
+  if(e.target.matches("[data-snap]")){snap=e.target.value;state("SNAP "+snap);return;}const f=e.target.dataset.field,c=currentClip(),t=currentTrack();if(f==="name"&&c)c.clip.name=e.target.value;if(f==="start"&&c)c.clip.start=Math.max(0,Number(e.target.value)-1);if(f==="length"&&c)c.clip.length=Math.max(1,Number(e.target.value));if(f==="track-name"&&t)t.name=e.target.value;render();});
  // Creación de clips: gesto Pencil con arrastre, gestionado en pointerdown/pointermove.
 
  // --- MIDI Edit Mode: drawing, selection, move, resize, velocity and quantize ---
