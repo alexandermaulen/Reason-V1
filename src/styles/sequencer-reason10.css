@@ -68,3 +68,6 @@
 .r10-step-editor>footer label{display:flex;align-items:center;gap:7px}
 .r10-step-editor>footer input{width:105px;accent-color:#a8ca7d}
 .r10-step-editor>footer output{min-width:22px;text-align:right}
+
+.r10-clip-resize-handle{position:absolute;z-index:2;right:0;top:0;bottom:0;width:8px;cursor:ew-resize;background:linear-gradient(90deg,transparent,#f2f4e8aa)}
+.r10-seq-clip:hover .r10-clip-resize-handle{background:linear-gradient(90deg,transparent,#fff9)}
