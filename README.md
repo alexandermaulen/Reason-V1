@@ -110,3 +110,10 @@ La distribución CSS se ajustó para una columna Master fija y strips horizontal
 
 ### Estado técnico
 Esta fase es reconstrucción de interfaz y estado visual. No declara procesamiento DSP, routing de audio, dispositivos FX cargables ni medidores de señal reales. La equivalencia pixel-perfect con la referencia del usuario requiere validación en el navegador móvil.
+
+## Sequencer hardening · 11 Dec 2026
+
+- New sessions start with an empty Audio 1 track; untouched demo seed data is migrated safely without overwriting edited sessions.
+- The mobile Inspector opens as an overlay and exposes its expanded state to assistive technology.
+- The Song View ruler and lane grid show beat subdivisions.
+- GitHub Pages artifacts are uniquely named per workflow run and attempt to make deployment retries deterministic.
