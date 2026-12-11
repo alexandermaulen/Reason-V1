@@ -71,3 +71,33 @@
 
 .r10-clip-resize-handle{position:absolute;z-index:2;right:0;top:0;bottom:0;width:8px;cursor:ew-resize;background:linear-gradient(90deg,transparent,#f2f4e8aa)}
 .r10-seq-clip:hover .r10-clip-resize-handle{background:linear-gradient(90deg,transparent,#fff9)}
+
+
+/* Precision and mobile recovery: keep the Reason-style timeline legible without reflowing its columns. */
+.r10-sequencer{position:relative}
+.r10-seq-grid i{
+  background-color:#2c3431;
+  background-image:linear-gradient(to right,#526057 1px,transparent 1px),linear-gradient(to right,#3a443d 1px,transparent 1px);
+  background-size:28px 100%,7px 100%;
+}
+.r10-seq-ruler .r10-seq-bar{position:relative;box-sizing:border-box;padding:4px 5px 0}
+.r10-seq-ruler .r10-seq-bar>b{position:relative;z-index:1}
+.r10-seq-ruler .r10-seq-beats{
+  position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);
+  height:100%;margin:0;padding:0;pointer-events:none
+}
+.r10-seq-ruler .r10-seq-beats i{border-left:1px solid #65736a}
+.r10-seq-ruler .r10-seq-beats i:first-child{border-left:0}
+.r10-seq-ruler .r10-seq-beats i:not(:first-child)::after{
+  content:"";display:block;width:1px;height:5px;margin:14px 0 0 -1px;background:#a0aaa1
+}
+@media(max-width:850px){
+  .r10-seq-inspector:not(.collapsed){
+    display:block;position:absolute;z-index:30;top:93px;right:0;bottom:23px;
+    width:min(300px,calc(100% - 16px));box-shadow:-8px 0 24px #0009;
+    border-left:1px solid #111817
+  }
+}
+@media(max-width:600px){
+  .r10-seq-inspector:not(.collapsed){top:84px;width:min(290px,calc(100% - 12px))}
+}
